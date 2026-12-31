@@ -168,7 +168,7 @@ config = {
     "title": story.get("title", "ALFAxNBA Documentary"),
     "eyebrow": story.get("eyebrow", "ALFAxNBA · DOCUMENTARY"),
     "segments": config_segments,
-    "durations": [max(3000, int((d + (0.18 if i < len(durations)-1 else 0)) * 1000)) for i, d in enumerate(durations)],
+    "durations": [max(500, int((d + (0.18 if i < len(durations)-1 else 0)) * 1000)) for i, d in enumerate(durations)],
     "heroImage": asset_uri(assets.get("hero_image")),
     "musicBed": str(music) if music and music.is_file() else "",
     "format": {"width": 1080, "height": 1920, "fps": 30}
