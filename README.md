@@ -1,49 +1,38 @@
-# ALFAxNBA Auto Editor — Cinematic Documentary Skills Pack
+# ALFAxNBA Auto Editor — Script-Only Documentary Build
 
-A script-driven vertical documentary renderer using Playwright + Chromium, FFmpeg and Kokoro, with source-aware visual discovery, cutouts, multiple motion-graphic templates and automated output checks.
+Paste one narration script into **Actions → ALFAxNBA Documentary Build → Run workflow → narration_script**. The system creates the scene plan automatically; no editing-plan JSON, manual image list, Claude prompt or uploaded assets are required for a normal build.
 
-## Claude Code skills
+## Automatic pipeline
 
-Thirteen project skills live under `.claude/skills/<skill-name>/SKILL.md`:
+1. **Script director:** splits the narration into scenes and selects documentary layouts, camera motion, graphic direction, sound cues and delivery style.
+2. **Visual research:** searches Wikimedia Commons for each scene and downloads candidate assets only when licence metadata is permissive. It records source pages, credits and confidence. Unmatched scenes use designed editorial graphics rather than an unrelated repeated photo.
+3. **Narration direction:** Kokoro generates the American-English voiceover. Scene-level pacing varies by narrative intent, and punctuation plus director-selected pauses create breathing room, suspense and payoff beats.
+4. **Synchronized edit:** each scene duration is derived from its spoken narration segment. Its image, graphics, motion and sound cue run on that scene's timeline.
+5. **Render:** Playwright/Chromium and FFmpeg produce a 1080×1920, 30fps MP4 with phrase captions, original procedural sound effects and music ducking.
+6. **Two quality passes:** pass 1 checks file integrity, audio/video streams, resolution, frame rate, scene timing, captions and expected outputs. Pass 2 scans the encoded MP4 for long black gaps, audio clipping and scene-timeline integrity. Both reports are included in the artifact.
 
-1. `documentary-director`
-2. `script-writer`
-3. `source-fact-checker`
-4. `script-to-visual-researcher`
-5. `cinematic-scene-architect`
-6. `evidence-board-designer`
-7. `maps-timelines-diagrams`
-8. `portrait-cutout-compositor`
-9. `voiceover-director`
-10. `caption-voice-director`
-11. `sound-designer`
-12. `licensing-auditor`
-13. `final-render-quality-controller`
+## Run it from Android
 
-Claude Code discovers them when opened in this repository. Claude Free on Android does not execute local Claude Code project skills; use the studio prompt builder to manually generate `incoming/editing-plan.json`.
+1. Open [the feature branch](https://github.com/IAMGUJJAR27/ALFAxNBA-Auto-Editor/tree/feature/stage-1-smoke-render).
+2. Open [Actions](https://github.com/IAMGUJJAR27/ALFAxNBA-Auto-Editor/actions).
+3. Select **ALFAxNBA Documentary Build** → **Run workflow**.
+4. Paste the complete script into **narration_script**. Leave other inputs blank unless you want a title.
+5. Tap **Run workflow** and wait for both quality passes to finish.
+6. Download **alfaxnba-documentary-build** from the completed run.
 
-## Renderer features
+Use blank lines to separate story beats/scenes. Keep each paragraph focused on one beat for the closest visual/narration alignment.
 
-- Layered background, secondary image and transparent foreground layers with independent camera movement; nine camera presets include push, pan, drift, zoom-out, tilt, parallax and reveal.
-- Twelve layouts: hero, portrait, evidence board, archival-style document, conceptual map, timeline, relationship/process diagram, statistics, quote, basketball-play diagram, context and close. Basic scene-type inference and varied motion are applied when no editing plan is supplied.
-- Wikimedia Commons visual search with a per-file credits/licence manifest; user-uploaded imagery remains supported.
-- Optional ComfyUI API bridge for illustrative generation when a user-controlled server and GPU are supplied.
-- Optional rembg subject cutouts for scenes selected as foreground.
-- Kokoro American English narration by default, configurable voice ID/speed, phrase-timed captions and original procedural scene-specific sound effects.
-- FFmpeg audio mix with narration-driven music ducking, loudness normalization and subtitle burn-in; 1080×1920/30fps MP4 assembly. QA checks streams, frame rate, audio, SRT timing and long black frames, and exports a contact sheet plus JSON report.
-- Python, JavaScript and JSON validation on pushes, plus a Playwright browser test of every scene template during the video build.
+## Included project skills
 
-## Android/GitHub workflow
+Thirteen Claude Code skills remain under `.claude/skills/` for deeper manual creative work. They are not required for the script-only workflow and do not execute automatically in Claude Free on Android.
 
-See [studio/README.md](studio/README.md) for Android steps and the Claude plan schema. In Actions → ALFAxNBA Documentary Build → Run workflow, paste the script into `narration_script` or upload `incoming/script.txt`; upload visuals/audio to `incoming/assets/` first.
+## Important limits — no false promises
 
-## Cost and limitations
-
-The standard build does not require a paid API or ComfyUI. GitHub Actions quotas apply. Optional ComfyUI generation uses compute from a server you operate; it is not free hosted GPU. Claude Free is used manually for plan creation. Phrase captions are estimated rather than phoneme-level forced alignment. Wikimedia results are candidates and must be checked for relevance and licence terms. Automated QA cannot judge factual accuracy, visual relevance or editorial quality; inspect `contact-sheet.jpg` and source credits manually. The Commons researcher uses keyword/metadata ranking, not a vision model. A downloaded image is only a candidate, not proof of the event or identity.
-
-## Media and factual standards
-
-- Do not invent NBA facts, dates, scores, quotes, sources or player movements.
-- Do not present AI-generated art as a real photograph, broadcast clip or archival document.
-- Use user-supplied or properly licensed media and follow attribution requirements.
-- Keep credentials in GitHub Actions Secrets; never put them in source files.
+- The voice engine is Kokoro TTS. The director varies speed and inserts timed pauses; it does not provide a controllable human actor's full emotional performance. Natural emphasis still depends on script punctuation and model prosody.
+- Wikimedia Commons research is automated candidate discovery, not proof that an image shows the exact player, game or moment. Check the included source/credit report and watch the MP4 before publishing.
+- If a scene has no sufficiently relevant licensed photo, the editor uses its documentary graphic layout rather than inserting a misleading image.
+- AI image generation is optional through a ComfyUI server and GPU you control. GitHub Actions does not provide unlimited free hosted image generation. The standard script-only build uses researched image candidates and designed graphics.
+- Two automated QA passes do not replace a human watch-through for factual accuracy, emotional quality or editorial taste.
+- Captions are phrase-timed, not exact word-level forced alignment.
+- GitHub Actions usage limits apply. Unlimited cloud renders cannot be promised.
+- Do not present generated illustrations as real NBA archival photographs or broadcast footage. Use media you own or are licensed to use.
