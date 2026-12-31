@@ -26,6 +26,8 @@ paragraphs=split_scenes(SCRIPT.read_text(encoding="utf-8"))
 STOP=set("a an the and or but for nor so yet as at by in of on to up via with from into about after before during between through over under this that these those it its they them their there then than when where what who why how your you are was were is be been being have has had do does did can will would could should may might must not no yes we our us i me my he she his her which while also only very more most some any all each every other another such just like said says say told made make one two three four five first second third new old against across".split())
 
 def tokens(v):
+ # Split CamelCase Commons filenames such as MichaelJordan.jpg before matching.
+ v=re.sub(r"(?<=[a-z])(?=[A-Z])"," ",v)
  return {w.lower() for w in re.findall(r"[A-Za-z][A-Za-z0-9'-]{2,}",v) if w.lower() not in STOP}
 def queries(text):
  clean=re.sub(r"^\[(HOOK|EVIDENCE|CONTEXT|TURNING POINT|ENDING)\]\s*","",text,flags=re.I)
@@ -39,7 +41,7 @@ def queries(text):
  for q in phrases:
   q=re.sub(r"\s+"," ",q).strip()
   if q and q.lower() not in seen: seen.add(q.lower()); result.append(q)
-  if len(result)==4: break
+  if len(result)==6: break
  return result or ["basketball"]
 def api(params):
  req=Request("https://commons.wikimedia.org/w/api.php?"+urlencode(params),headers={"User-Agent":"ALFAxNBA-Documentary/3.0 (scene-specific image research)"})
