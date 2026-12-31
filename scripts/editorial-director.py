@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """Turn a pasted narration into a beat-by-beat visual and voice direction plan."""
 from pathlib import Path
-import json, re
+import json, os, re
 
 ROOT=Path(__file__).resolve().parents[1]
-INCOMING=ROOT/"incoming"
+INCOMING=Path(os.environ.get("ALFAXNBA_INCOMING_DIR", ROOT/"incoming")).resolve()
 SCRIPT=INCOMING/"script.txt"
 PLAN=INCOMING/"editing-plan.json"
 if not SCRIPT.is_file(): raise SystemExit("Missing incoming/script.txt")
