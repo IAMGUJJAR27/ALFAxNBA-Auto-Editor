@@ -83,7 +83,12 @@ def prompt_for(scene):
     )
 
 for index, scene in enumerate(story.get("segments", []), 1):
-    if scene.get("image") or has_auto_image(index):
+    forced = scene.get("generate_visual") is True
+    target = ASSETS / f"auto_visual_scene_{index:03d}.png"
+    if target.is_file() and forced:
+        scene["image"] = str(target.relative_to(ROOT))
+        continue
+    if not forced and (scene.get("image") or has_auto_image(index)):
         continue
     positive = prompt_for(scene)
     prefix = f"alfaxnba_scene_{index:03d}"
@@ -112,9 +117,11 @@ for index, scene in enumerate(story.get("segments", []), 1):
             images.extend(node_output.get("images", []))
         if not images:
             raise RuntimeError("Completed ComfyUI prompt did not return an image output.")
-        target = ASSETS / f"auto_visual_scene_{index:03d}.png"
         download_image(images[0], target)
+        scene["image"] = str(target.relative_to(ROOT))
         print(f"[OK] Generated illustrative scene {index}: {target.name}")
     except (HTTPError, URLError, TimeoutError, RuntimeError, ValueError) as exc:
         print(f"[WARN] ComfyUI scene {index} skipped: {exc}")
         # The rest of the free Commons/upload workflow continues.
+
+STORY.write_text(json.dumps(story, ensure_ascii=False, indent=2), encoding="utf-8")
