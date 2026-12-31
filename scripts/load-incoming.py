@@ -14,7 +14,7 @@ if not script_path.is_file():
     raise SystemExit("Missing incoming/script.txt. Upload your narration script to the incoming folder, then run this workflow again.")
 
 raw = script_path.read_text(encoding="utf-8").strip()
-paragraphs = [p.strip() for p in re.split(r"\\n\\s*\\n", raw) if p.strip()]
+paragraphs = [p.strip() for p in re.split(r"\n\s*\n", raw) if p.strip()]
 if not paragraphs:
     raise SystemExit("incoming/script.txt is empty.")
 
@@ -37,9 +37,9 @@ if planned and len(planned) != len(paragraphs):
 marker_types = {"HOOK": "hero", "EVIDENCE": "evidence", "CONTEXT": "context", "TURNING POINT": "evidence", "ENDING": "close"}
 clean, markers = [], []
 for paragraph in paragraphs:
-    match = re.match(r"^\\[(HOOK|EVIDENCE|CONTEXT|TURNING POINT|ENDING)\\]\\s*", paragraph, re.I)
+    match = re.match(r"^\[(HOOK|EVIDENCE|CONTEXT|TURNING POINT|ENDING)\]\s*", paragraph, re.I)
     markers.append(marker_types.get(match.group(1).upper()) if match else None)
-    clean.append(re.sub(r"^\\[(HOOK|EVIDENCE|CONTEXT|TURNING POINT|ENDING)\\]\\s*", "", paragraph, flags=re.I).strip())
+    clean.append(re.sub(r"^\[(HOOK|EVIDENCE|CONTEXT|TURNING POINT|ENDING)\]\s*", "", paragraph, flags=re.I).strip())
 
 if ASSETS.exists():
     shutil.rmtree(DEST)
