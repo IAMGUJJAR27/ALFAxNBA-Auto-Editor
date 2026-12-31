@@ -2,7 +2,6 @@
 """Create transparent foreground layers for scenes explicitly marked by the edit plan."""
 from pathlib import Path
 import json
-from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[1]
 STORY = ROOT / "projects" / "nba" / "story.json"
@@ -11,15 +10,21 @@ if not STORY.is_file():
 story = json.loads(STORY.read_text(encoding="utf-8"))
 out_dir = ROOT / "projects" / "nba" / "assets" / "cutouts"
 out_dir.mkdir(parents=True, exist_ok=True)
+scenes = story.get("segments", [])
+selected = [(index, scene) for index, scene in enumerate(scenes, 1) if scene.get("foreground_image")]
+if not selected:
+    print("No foreground cutouts requested; skipping rembg installation/runtime.")
+    raise SystemExit(0)
 try:
+    from PIL import Image
     from rembg import new_session, remove
 except Exception as exc:
-    raise SystemExit("Foreground cutout requested, but rembg is unavailable. Install requirements-visual.txt. " + str(exc))
+    raise SystemExit("Foreground cutout requested, but Pillow/rembg is unavailable. Install requirements-visual.txt. " + str(exc))
 
 session = None
 cache = {}
 created = 0
-for index, scene in enumerate(story.get("segments", []), 1):
+for index, scene in selected:
     rel = scene.get("foreground_image")
     if not rel:
         continue
