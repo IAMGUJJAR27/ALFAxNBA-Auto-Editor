@@ -9,7 +9,7 @@ SAMPLES=[
 
 In 1998, Kobe watched Jordan closely and studied the footwork that made him almost impossible to guard. The two shared a competitive bond.
 
-Kobe later scored 81 points in one game, a performance that changed how people discussed his scoring ability. Jordan's influence was visible in the details.
+Kobe later scored 81 points, grabbed 6 rebounds and added 2 assists in one game. Jordan's influence was visible in the details.
 
 On the court, both players used the fadeaway jumper, footwork and mid-range game to create space. Their styles looked connected, but their personalities were different.
 
