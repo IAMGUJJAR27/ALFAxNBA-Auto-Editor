@@ -10,7 +10,19 @@ INCOMING=ROOT/"incoming"; ASSETS=INCOMING/"assets"; OUT=ROOT/"output"
 ASSETS.mkdir(parents=True,exist_ok=True); OUT.mkdir(parents=True,exist_ok=True)
 SCRIPT=INCOMING/"script.txt"
 if not SCRIPT.is_file(): raise SystemExit("Missing incoming/script.txt")
-paragraphs=[p.strip() for p in re.split(r"\n\s*\n",SCRIPT.read_text(encoding="utf-8")) if p.strip()]
+def split_scenes(raw_text):
+ scenes=[]
+ for paragraph in [p.strip() for p in re.split(r"\n\s*\n",raw_text) if p.strip()]:
+  sentences=[x.strip() for x in re.split(r"(?<=[.!?])\s+(?=[A-Z0-9“\"'])",paragraph) if x.strip()] or [paragraph]
+  group=[]; words=0
+  for sentence in sentences:
+   count=len(sentence.split())
+   if group and (len(group)>=2 or words+count>34):
+    scenes.append(" ".join(group)); group=[]; words=0
+   group.append(sentence); words+=count
+  if group: scenes.append(" ".join(group))
+ return scenes
+paragraphs=split_scenes(SCRIPT.read_text(encoding="utf-8"))
 STOP=set("a an the and or but for nor so yet as at by in of on to up via with from into about after before during between through over under this that these those it its they them their there then than when where what who why how your you are was were is be been being have has had do does did can will would could should may might must not no yes we our us i me my he she his her which while also only very more most some any all each every other another such just like said says say told made make one two three four five first second third new old against across".split())
 
 def tokens(v):
