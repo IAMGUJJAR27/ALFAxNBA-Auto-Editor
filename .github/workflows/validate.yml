@@ -1,0 +1,36 @@
+name: ALFAxNBA Code Validation
+
+on:
+  push:
+    branches:
+      - feature/stage-1-smoke-render
+  pull_request:
+    branches:
+      - feature/stage-1-smoke-render
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  syntax-and-config:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Validate Python syntax
+        run: python -m py_compile scripts/*.py
+      - name: Validate JavaScript syntax
+        run: |
+          node --check scripts/capture-documentary.mjs
+          node --check scripts/check-renderer.mjs
+          node scripts/check-renderer.mjs
+      - name: Validate JSON configuration
+        run: |
+          python -m json.tool studio/comfyui-api-workflow.example.json > /dev/null
+          python -m json.tool projects/nba/story.json > /dev/null
