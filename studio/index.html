@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ALFAxNBA Studio</title>
+<style>
+:root{color-scheme:dark;font-family:Inter,system-ui,Arial;background:#0d0e10;color:#f4f0e8}*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 80% 0,#39291c 0,transparent 35%),#0d0e10}.wrap{max-width:760px;margin:auto;padding:28px 18px 60px}.brand{color:#d5a16b;letter-spacing:5px;font-size:12px;font-weight:800}.hero{font-size:clamp(34px,8vw,58px);font-weight:900;line-height:.98;margin:18px 0}.sub{color:#aaa197;line-height:1.5}.card{background:#18191c;border:1px solid #35312d;border-radius:18px;padding:18px;margin-top:18px}label{display:block;font-weight:700;margin-bottom:9px}textarea,input{width:100%;background:#101113;color:#f4f0e8;border:1px solid #45413b;border-radius:12px;padding:13px;font:inherit}textarea{min-height:220px;resize:vertical}.hint{font-size:12px;color:#9b9389;margin-top:8px}.drop{border:1px dashed #8b7157;border-radius:14px;padding:22px;text-align:center;background:#201c18}.btn{width:100%;border:0;border-radius:12px;background:#d5a16b;color:#17120d;font-weight:900;font-size:16px;padding:16px;margin-top:18px}.btn:disabled{opacity:.45}.status{white-space:pre-wrap;color:#d9c6ad;font-size:14px;margin-top:15px}.files{font-size:13px;color:#c8b9a7;margin-top:8px}.tag{display:inline-block;border:1px solid #5a4938;border-radius:30px;padding:5px 9px;color:#d5a16b;font-size:11px;margin:3px}
+</style></head><body><main class="wrap">
+<div class="brand">ALFAxNBA · AUTO EDITOR</div><div class="hero">Your script.<br>Your visuals.<br><span style="color:#d5a16b">One final video.</span></div>
+<p class="sub">Upload your narration script and the visuals you have. The cloud renderer will assemble a vertical documentary with voiceover, animated scenes, captions and sound design.</p>
+<div class="card"><label for="title">Video title</label><input id="title" value="My NBA Documentary" maxlength="100"></div>
+<div class="card"><label for="script">Paste your complete script</label><textarea id="script" placeholder="Paste the narration here. Separate paragraphs with a blank line."></textarea><div class="hint">Each paragraph becomes a scene. Add [HOOK], [EVIDENCE], [CONTEXT] or [ENDING] at the start of a paragraph to guide its layout.</div></div>
+<div class="card"><label>Upload visuals and audio</label><div class="drop"><input id="assets" type="file" multiple accept="image/*,audio/*"><div class="hint">Images: JPG, PNG, WEBP. Audio: MP3, WAV. Use only assets you own or are licensed to use.</div></div><div id="files" class="files">No files selected.</div></div>
+<div class="card"><label>Output style</label><span class="tag">9:16 vertical</span><span class="tag">1080 × 1920</span><span class="tag">Documentary motion graphics</span><span class="tag">Auto captions</span><p class="hint">The engine adds layouts, movement, transitions and generated sound design. Supplied licensed music can be included as a bed.</p></div>
+<button id="go" class="btn">CREATE MY VIDEO</button><div id="status" class="status"></div>
+</main>
+<script>
+const $=id=>document.getElementById(id), assets=$('assets');
+assets.addEventListener('change',()=>{$('files').textContent=[...assets.files].map(f=>f.name+' · '+(f.size/1024/1024).toFixed(1)+' MB').join('\n')||'No files selected'});
+$('go').addEventListener('click',async()=>{
+ const script=$('script').value.trim(),title=$('title').value.trim();
+ if(!script){$('status').textContent='Add your script first.';return}
+ const endpoint=localStorage.getItem('ALFAXNBA_UPLOAD_ENDPOINT');
+ if(!endpoint){$('status').textContent='Setup required: deploy cloudflare/worker.js and paste its Worker URL into this browser once using the setup instructions in studio/README.md.';return}
+ const btn=$('go');btn.disabled=true;btn.textContent='UPLOADING…';$('status').textContent='Preparing your project…';
+ try{
+  const fd=new FormData();fd.append('title',title);fd.append('script',script);
+  for(const f of assets.files)fd.append('assets',f,f.name);
+  const res=await fetch(endpoint.replace(/\/$/,'')+'/submit',{method:'POST',body:fd});
+  const data=await res.json();if(!res.ok)throw new Error(data.error||'Upload failed');
+  $('status').textContent='Project uploaded. Render queued!\nJob ID: '+data.job_id+'\nTrack your render in GitHub Actions. When complete, download the MP4 from the workflow artifact.';
+ }catch(e){$('status').textContent='Could not submit: '+e.message}
+ finally{btn.disabled=false;btn.textContent='CREATE MY VIDEO'}
+});
+</script></body></html>
