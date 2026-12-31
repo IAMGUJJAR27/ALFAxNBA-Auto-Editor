@@ -108,5 +108,6 @@ jobs:
             output/alfaxnba-documentary.mp4
             output/narration.wav
             output/captions.srt
+            output/sound-effects.wav
           if-no-files-found: error
           retention-days: 7
