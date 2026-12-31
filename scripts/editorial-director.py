@@ -78,8 +78,9 @@ def delivery(text,i,total):
     return {"mode":"confident","speed":1.0,"pause":0.25,"sfx":"whoosh"}
 
 def headline(text):
-    words=re.findall(r"[A-Za-z0-9'’-]+",text)
-    return " ".join(words[:7]).upper()[:54] or "THE STORY"
+    stop={"what","happened","when","why","did","how","the","and","in","on","at","to","for","a","an","of","so","much","their","his","her","they","both","this","that","then","but","with","from","after","before","later","closely"}
+    words=[w for w in re.findall(r"[A-Za-z0-9'’-]+",text) if w.lower() not in stop]
+    return " ".join(words[:5]).upper()[:42] or "THE STORY"
 
 scenes=[]
 for i,paragraph in enumerate(paragraphs):
