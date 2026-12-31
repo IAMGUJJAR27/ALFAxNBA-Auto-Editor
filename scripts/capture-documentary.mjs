@@ -34,7 +34,16 @@ try{
  await copyFile(await video.path(),webm);
 }finally{await browser.close()}
 
-const vf="scale=1080:1920:flags=lanczos,subtitles="+srt.replace(/:/g,"\\:")+",format=yuv420p";
-await run("ffmpeg",["-y","-i",webm,"-i",narration,"-vf",vf,"-r","30","-c:v","libx264","-preset","veryfast","-crf","20","-c:a","aac","-b:a","192k","-shortest","-movflags","+faststart",mp4]);
+const vf="scale=1080:1920:flags=lanczos,subtitles="+srt.replace(/:/g,"\\\\:")+",format=yuv420p";
+const args=["-y","-i",webm,"-i",narration];
+if(cfg.musicBed){
+  args.push("-stream_loop","-1","-i",cfg.musicBed);
+  args.push("-filter_complex","[1:a]volume=1.0[voice];[2:a]volume=0.12[music];[voice][music]amix=inputs=2:duration=first:dropout_transition=2[aout]");
+  args.push("-map","0:v:0","-map","[aout]");
+}else{
+  args.push("-map","0:v:0","-map","1:a:0");
+}
+args.push("-vf",vf,"-r","30","-c:v","libx264","-preset","veryfast","-crf","20","-c:a","aac","-b:a","192k","-shortest","-movflags","+faststart",mp4);
+await run("ffmpeg",args);
 await run("ffprobe",["-v","error","-show_entries","format=duration:stream=codec_name,width,height,r_frame_rate","-of","default=noprint_wrappers=1",mp4]);
 console.log("Final MP4:",mp4);
