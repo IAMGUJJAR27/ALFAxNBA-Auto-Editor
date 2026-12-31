@@ -14,7 +14,9 @@ if not script_path.is_file():
     raise SystemExit("Missing incoming/script.txt. Upload your narration script to the incoming folder, then run this workflow again.")
 
 raw = script_path.read_text(encoding="utf-8").strip()
-paragraphs = [p.strip() for p in re.split(r"\n\s*\n", raw) if p.strip()]
+paragraphs = [p.strip() for p in re.split(r"
+\s*
+", raw) if p.strip()]
 if not paragraphs:
     raise SystemExit("incoming/script.txt is empty.")
 
@@ -87,7 +89,8 @@ for i, paragraph in enumerate(clean):
     kind = scene.get("type") or infer_scene_type(paragraph, fallback)
     if kind not in ["hero", "evidence", "context", "close", "portrait", "document", "map", "timeline", "diagram", "stats", "quote", "game"]:
         kind = fallback
-    motion_presets = ["slow_push", "pan_left", "drift", "zoom_out", "parallax", "reveal", "tilt", "pan_right"]\n    row = {"type": kind, "motion": str(scene.get("motion") or motion_presets[i % len(motion_presets)]), "text": paragraph, "visual": str(scene.get("visual") or paragraph[:58].upper()), "detail": str(scene.get("detail") or "ALFAxNBA · DOCUMENTARY")}
+    motion_presets = ["slow_push", "pan_left", "drift", "zoom_out", "parallax", "reveal", "tilt", "pan_right"]
+    row = {"type": kind, "motion": str(scene.get("motion") or motion_presets[i % len(motion_presets)]), "text": paragraph, "visual": str(scene.get("visual") or paragraph[:58].upper()), "detail": str(scene.get("detail") or "ALFAxNBA · DOCUMENTARY")}
     for key in ["kicker", "panel_tag", "panel_title", "panel_note", "stamp", "motion", "sfx", "source_label", "document_date", "document_title", "quote", "attribution", "map_label", "metric_label", "visual_prompt"]:
         if scene.get(key) is not None:
             row[key] = str(scene[key])
