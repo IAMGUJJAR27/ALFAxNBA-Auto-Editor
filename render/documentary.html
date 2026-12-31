@@ -228,7 +228,7 @@ function showAt(ms){
  let elapsed=0,index=segments.length-1;
  for(let i=0;i<durations.length;i++){if(ms<elapsed+durations[i]){index=i;break}elapsed+=durations[i]}
  const s=segments[index]||{},kind=s.type||"context";
- setImage(photo,$("photo-wrap"),s.imageUri,cfg.heroImage);
+ setImage(photo,$("photo-wrap"),s.imageUri,"");
  setImage(secondary,$("secondary-wrap"),s.secondaryUri,"");
  setImage(foreground,$("foreground-wrap"),s.foregroundUri,"");
  stage.className="scene-"+kind+" motion-"+(s.motion||"slow_push");
