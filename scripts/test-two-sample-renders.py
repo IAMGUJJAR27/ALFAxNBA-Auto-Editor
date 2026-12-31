@@ -117,14 +117,14 @@ def build(slug,script,index):
     rate=22050; audio_parts=[]; durations=[]; cues=[]; captions=[]; cursor=0.0; sample_assets=set()
     for j,scene in enumerate(segments,1):
         fallback_bg=project/"assets"/f"{slug}-scene-{j:02d}-background.jpg"
-        fallback_fg=project/"assets"/f"{slug}-scene-{j:02d}-foreground.png"
         bg=(ROOT/scene["image"]).resolve() if scene.get("image") else fallback_bg
-        fg=(ROOT/scene["foreground_image"]).resolve() if scene.get("foreground_image") else fallback_fg
+        fg=(ROOT/scene["foreground_image"]).resolve() if scene.get("foreground_image") else None
         if not bg.is_file(): make_art(bg,scene["type"]+" "+scene["visual"],index*100+j)
-        if not fg.is_file(): make_art(fg,scene["type"],index*100+j,True)
-        if bg in sample_assets or fg in sample_assets: raise AssertionError("Repeated sample asset")
-        sample_assets.update((bg,fg))
-        scene["imageUri"]=bg.as_uri();scene["foregroundUri"]=fg.as_uri();scene["secondaryUri"]=""
+        if bg in sample_assets or (fg and fg in sample_assets): raise AssertionError("Repeated sample asset")
+        sample_assets.add(bg)
+        if fg and fg.is_file(): sample_assets.add(fg)
+        else: fg=None
+        scene["imageUri"]=bg.as_uri();scene["foregroundUri"]=fg.as_uri() if fg else "";scene["secondaryUri"]=""
         wav=out/f"voice-{j:02d}.wav"
         run(["espeak-ng","-v","en-us","-s","158","-w",str(wav),scene["text"]],env)
         with wave.open(str(wav),"rb") as w:
