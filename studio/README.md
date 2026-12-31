@@ -22,13 +22,13 @@ Before rendering, `scripts/find-visuals.py` searches Wikimedia Commons for a vis
 
 The default build does not require a GPU or AI image service. For original illustrative backgrounds, you can optionally connect an accessible ComfyUI server:
 
-1. In ComfyUI, prepare a workflow that ends in a **Save Image** node. Export it using **Save (API Format)**.
-2. Put the exported API workflow at `incoming/comfyui-api-workflow.json`.
-3. In the workflow's positive prompt text input, replace the prompt with `{{POSITIVE_PROMPT}}`. In its negative prompt input use `{{NEGATIVE_PROMPT}}`. Put `{{SEED}}` in the seed input. Optionally put `{{FILENAME_PREFIX}}` in the Save Image filename prefix.
+1. Run ComfyUI on a GPU machine/server you control, and install a compatible checkpoint model.
+2. Copy `studio/comfyui-api-workflow.example.json` to `incoming/comfyui-api-workflow.json`; replace `YOUR_CHECKPOINT.safetensors` with the exact installed checkpoint filename. Or export your own workflow using **Save (API Format)**.
+3. Keep the tokens `{{POSITIVE_PROMPT}}`, `{{NEGATIVE_PROMPT}}`, `{{SEED}}` and `{{FILENAME_PREFIX}}` in the matching node inputs. The example already contains them.
 4. In GitHub repository **Settings → Secrets and variables → Actions → New repository secret**, add `COMFYUI_URL` with the server's reachable base URL. Add `COMFYUI_API_KEY` if your server requires a bearer/API key.
 5. In `editing-plan.json`, set `generate_visual: true` to force generation for a scene, and optionally provide a specific `visual_prompt`. Without that flag, generation is only attempted for scenes still lacking a discovered or uploaded image.
 
-This is an optional bridge to a ComfyUI server you operate or have permission to use. It does **not** provide free hosted GPU compute. A server must be reachable by GitHub Actions. Never expose an unauthenticated ComfyUI instance to the public internet. Generated images are illustrative assets, not historical evidence, official NBA imagery, or proof of an event. The rest of the build continues when ComfyUI is not configured.
+This is an optional bridge to a ComfyUI server you operate or have permission to use. It does **not** provide free hosted GPU compute. A server must be reachable by GitHub Actions. Never expose an unauthenticated ComfyUI instance to the public internet. Generated images are illustrative assets, not historical evidence, official NBA imagery, or proof of an event. The generation cap defaults to two images per build to avoid exhausting runner time. The rest of the build continues when ComfyUI is not configured.
 
 ## Scene types and editing plan
 
