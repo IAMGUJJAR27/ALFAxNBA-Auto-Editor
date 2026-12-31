@@ -6,7 +6,7 @@ from urllib.request import Request, urlopen
 import html, json, os, re, time
 
 ROOT=Path(__file__).resolve().parents[1]
-INCOMING=ROOT/"incoming"; ASSETS=INCOMING/"assets"; OUT=ROOT/"output"
+INCOMING=Path(os.environ.get("ALFAXNBA_INCOMING_DIR", ROOT/"incoming")).resolve(); ASSETS=INCOMING/"assets"; OUT=Path(os.environ.get("ALFAXNBA_OUTPUT_DIR", ROOT/"output")).resolve()
 ASSETS.mkdir(parents=True,exist_ok=True); OUT.mkdir(parents=True,exist_ok=True)
 SCRIPT=INCOMING/"script.txt"
 if not SCRIPT.is_file(): raise SystemExit("Missing incoming/script.txt")
