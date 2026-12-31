@@ -3,8 +3,8 @@ name: ALFAxNBA Documentary Build
 on:
   workflow_dispatch:
     inputs:
-      job_id:
-        description: "Upload Studio job ID (leave blank for repository demo story)"
+      project_title:
+        description: "Optional title override (leave blank to use incoming/project-title.txt)"
         required: false
         type: string
 permissions:
@@ -22,67 +22,10 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-      - name: Download uploaded project assets
-        if: ${{ inputs.job_id != '' }}
+      - name: Load project from incoming folder
         env:
-          JOB_ID: ${{ inputs.job_id }}
-          UPLOAD_GATE_TOKEN: ${{ secrets.UPLOAD_GATE_TOKEN }}
-          WORKER_BASE_URL: ${{ vars.UPLOAD_WORKER_URL }}
-        run: |
-          test -n "$UPLOAD_GATE_TOKEN" || (echo "Missing UPLOAD_GATE_TOKEN secret" && exit 1)
-          test -n "$WORKER_BASE_URL" || (echo "Missing UPLOAD_WORKER_URL repository variable" && exit 1)
-          python - <<'PY'
-          import json, os, re, urllib.request
-          from pathlib import Path
-          url=os.environ["WORKER_BASE_URL"].rstrip("/")+"/job/"+os.environ["JOB_ID"]
-          req=urllib.request.Request(url,headers={"Authorization":"Bearer "+os.environ["UPLOAD_GATE_TOKEN"]})
-          with urllib.request.urlopen(req,timeout=120) as r: payload=json.load(r)
-          root=Path("projects/nba"); assets=root/"assets"; assets.mkdir(parents=True,exist_ok=True)
-          manifest=payload["manifest"]
-          raw_paragraphs=[p.strip() for p in manifest["script"].split("\n\n") if p.strip()]
-          marker_types={"HOOK":"hero","EVIDENCE":"evidence","CONTEXT":"context","TURNING POINT":"evidence","ENDING":"close"}
-          paragraphs=[]; marker_kinds=[]
-          for paragraph in raw_paragraphs:
-              match=re.match(r"^\[(HOOK|EVIDENCE|CONTEXT|TURNING POINT|ENDING)\]\s*",paragraph,re.I)
-              marker_kinds.append(marker_types.get(match.group(1).upper()) if match else None)
-              paragraphs.append(re.sub(r"^\[(HOOK|EVIDENCE|CONTEXT|TURNING POINT|ENDING)\]\s*","",paragraph,flags=re.I).strip())
-          if not paragraphs or any(not p for p in paragraphs): raise SystemExit("Uploaded script contains an empty scene")
-          plan_text=manifest.get("editing_plan") or ""
-          plan=json.loads(plan_text) if plan_text else {}
-          planned=plan.get("scenes",[]) if isinstance(plan,dict) else []
-          if planned and len(planned)!=len(paragraphs):
-              raise SystemExit(f"Claude plan has {len(planned)} scenes but script has {len(paragraphs)} paragraphs. Make one scene per paragraph.")
-          segments=[]
-          for i,p in enumerate(paragraphs):
-              default_kind=marker_kinds[i] or ("hero" if i==0 else ("close" if i==len(paragraphs)-1 else "evidence" if i%2 else "context"))
-              scene=planned[i] if planned else {}
-              kind=scene.get("type",default_kind)
-              if kind not in ["hero","evidence","context","close"]: kind=default_kind
-              row={"type":kind,"text":p,"visual":str(scene.get("visual") or p[:58].upper()),"detail":str(scene.get("detail") or "ALFAxNBA · DOCUMENTARY")}
-              for key in ["kicker","panel_tag","panel_title","panel_note","stamp","motion","sfx"]:
-                  if scene.get(key) is not None: row[key]=str(scene[key])
-              segments.append(row)
-          images=[]; music=None; image_names=[]
-          for a in payload["assets"]:
-              data=bytes(a["data"]); name=Path(a["name"]).name; suffix=Path(name).suffix.lower()
-              if suffix in [".jpg",".jpeg",".png",".webp"]:
-                  image=assets/("scene-"+str(len(images)+1).zfill(2)+suffix)
-                  image.write_bytes(data); images.append(str(image.relative_to(Path.cwd()))); image_names.append(name)
-              elif suffix in [".mp3",".wav"] and music is None:
-                  music=assets/("music-bed"+suffix); music.write_bytes(data)
-          for i,segment in enumerate(segments):
-              scene=planned[i] if planned else {}
-              image_index=scene.get("image_index")
-              foreground_index=scene.get("foreground_index")
-              if images:
-                  if isinstance(image_index,int) and 1 <= image_index <= len(images): segment["image"]=images[image_index-1]
-                  else: segment["image"]=images[min(i,len(images)-1)]
-                  if isinstance(foreground_index,int) and 1 <= foreground_index <= len(images):
-                      segment["foreground_image"]=images[foreground_index-1]
-          story={"title":manifest["title"],"eyebrow":"ALFAxNBA · UPLOAD STUDIO","voice":"am_michael","segments":segments,"assets":{"hero_image":images[0] if images else "","music_bed":str(music.relative_to(Path.cwd())) if music else ""}}
-          (root/"story.json").write_text(json.dumps(story,ensure_ascii=False,indent=2))
-          print("Loaded upload:",manifest["title"],"scenes:",len(segments),"assets:",len(payload["assets"]))
-          PY
+          PROJECT_TITLE: ${{ inputs.project_title }}
+        run: python scripts/load-incoming.py
       - name: Install FFmpeg and speech runtime
         run: |
           sudo apt-get update
