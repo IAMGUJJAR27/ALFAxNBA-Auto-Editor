@@ -5,6 +5,8 @@ export default {
   const url=new URL(req.url);
   if(req.method==="OPTIONS")return new Response(null,{headers:cors});
   if(url.pathname==="/submit"&&req.method==="POST"){
+   const uploadKey=(req.headers.get("Authorization")||"").replace(/^Bearer /,"");
+   if(!env.STUDIO_UPLOAD_KEY||uploadKey!==env.STUDIO_UPLOAD_KEY)return json({error:"Unauthorized upload key"},401);
    try{
     const form=await req.formData(),script=String(form.get("script")||"").trim(),title=String(form.get("title")||"NBA Documentary").slice(0,100),editingPlan=String(form.get("editing_plan")||"").trim();
     if(editingPlan){let p;try{p=JSON.parse(editingPlan)}catch{return json({error:"Editing plan must be valid JSON"},400)}if(!p||!Array.isArray(p.scenes)||p.scenes.length>30)return json({error:"Editing plan needs a scenes array (maximum 30)"},400)}
