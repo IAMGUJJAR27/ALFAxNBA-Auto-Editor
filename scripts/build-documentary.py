@@ -64,7 +64,10 @@ hero = ROOT / assets.get("hero_image", "")
 music = ROOT / assets.get("music_bed", "")
 config = {
     "eyebrow": story.get("eyebrow", "ALFAxNBA · DOCUMENTARY"),
-    "segments": segments,
+    "segments": [
+        {**segment, "imageUri": ((ROOT / segment.get("image", "")).resolve().as_uri() if (ROOT / segment.get("image", "")).is_file() else "")}
+        for segment in segments
+    ],
     "durations": [max(3000, int((d + (0.18 if i < len(durations)-1 else 0)) * 1000)) for i, d in enumerate(durations)],
     "heroImage": hero.resolve().as_uri() if hero.is_file() else "",
     "musicBed": str(music.resolve()) if music.is_file() else ""
