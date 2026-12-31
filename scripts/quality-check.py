@@ -57,7 +57,7 @@ if args.qa_pass == "1":
     record("file_size", VIDEO.stat().st_size > 100000, f"{VIDEO.stat().st_size} bytes")
     if audio:
         vol = run(["ffmpeg", "-hide_banner", "-i", str(VIDEO), "-af", "volumedetect", "-f", "null", "-"])
-        match = re.search(r"mean_volume:\\s*(-?inf|-?[0-9.]+) dB", vol.stderr)
+        match = re.search(r"mean_volume:\s*(-?inf|-?[0-9.]+) dB", vol.stderr)
         mean = match.group(1) if match else "unknown"
         record("audio_not_silent", mean not in ("-inf", "unknown") and float(mean) > -55, f"mean volume {mean} dB")
     else:
@@ -74,9 +74,9 @@ if args.qa_pass == "1":
     count, valid, last_end = 0, True, 0.0
     if srt.is_file():
         raw = srt.read_text(encoding="utf-8", errors="replace").strip()
-        blocks = [b for b in re.split(r"\\n\\s*\\n", raw) if b.strip()]
+        blocks = [b for b in re.split(r"\n\s*\n", raw) if b.strip()]
         def seconds(value):
-            m = re.match(r"(\\d+):(\\d{2}):(\\d{2}),(\\d{3})", value.strip())
+            m = re.match(r"(\d+):(\d{2}):(\d{2}),(\d{3})", value.strip())
             if not m: raise ValueError(value)
             h, mm, ss, ms = map(int, m.groups())
             return h*3600 + mm*60 + ss + ms/1000
@@ -128,7 +128,7 @@ else:
     if spans and not long_spans:
         warn("brief_black_transitions", f"{len(spans)} short black transition(s); inspect contact sheet")
     vol = run(["ffmpeg", "-hide_banner", "-i", str(VIDEO), "-af", "volumedetect", "-f", "null", "-"])
-    peak_match = re.search(r"max_volume:\\s*(-?inf|-?[0-9.]+) dB", vol.stderr)
+    peak_match = re.search(r"max_volume:\s*(-?inf|-?[0-9.]+) dB", vol.stderr)
     peak = peak_match.group(1) if peak_match else "unknown"
     peak_ok = peak not in ("unknown", "-inf") and float(peak) <= 0.0
     record("audio_peak_not_clipped", peak_ok, f"maximum sample peak {peak} dB")
