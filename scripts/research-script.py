@@ -34,7 +34,19 @@ def get_json(params):
     with urlopen(req, timeout=20) as response:
         return json.loads(response.read().decode("utf-8"))
 
-paragraphs = [p.strip() for p in re.split(r"\n\s*\n", SCRIPT.read_text(encoding="utf-8")) if p.strip()]
+def split_scenes(raw):
+    scenes = []
+    for paragraph in [p.strip() for p in re.split(r"\\x0a\\s*\\x0a", raw) if p.strip()]:
+        sentences = [x.strip() for x in re.split(r"(?<=[.!?])\\s+(?=[A-Z0-9“\\\"'])", paragraph) if x.strip()] or [paragraph]
+        group, words = [], 0
+        for sentence in sentences:
+            count = len(sentence.split())
+            if group and (len(group) >= 2 or words + count > 34):
+                scenes.append(" ".join(group)); group, words = [], 0
+            group.append(sentence); words += count
+        if group: scenes.append(" ".join(group))
+    return scenes
+paragraphs = split_scenes(SCRIPT.read_text(encoding="utf-8"))
 report = []
 for index, paragraph in enumerate(paragraphs, 1):
     queries = query_for(paragraph)
