@@ -14,6 +14,7 @@ const webm = path.join(out, "documentary-capture.webm");
 const mp4 = path.join(out, "alfaxnba-documentary.mp4");
 const srt = path.join(out, "captions.srt");
 const narration = path.join(out, "narration.wav");
+const soundEffects = path.join(out, "sound-effects.wav");
 
 function run(command,args){return new Promise((resolve,reject)=>{const p=spawn(command,args,{stdio:"inherit"});p.on("error",reject);p.on("close",c=>c===0?resolve():reject(new Error(command+" exited "+c)))})}
 
@@ -37,14 +38,14 @@ try{
 const srtInfo=await stat(srt);
 console.log("Subtitle file verified:",srtInfo.size,"bytes");
 const vf="scale=1080:1920:flags=lanczos,subtitles=filename='"+srt+"'"+",format=yuv420p";
-const args=["-y","-i",webm,"-i",narration];
+const args=["-y","-i",webm,"-i",narration,"-i",soundEffects];
 if(cfg.musicBed){
   args.push("-stream_loop","-1","-i",cfg.musicBed);
-  args.push("-filter_complex","[1:a]volume=1.0[voice];[2:a]volume=0.12[music];[voice][music]amix=inputs=2:duration=first:dropout_transition=2[aout]");
-  args.push("-map","0:v:0","-map","[aout]");
+  args.push("-filter_complex","[1:a]volume=1.0[voice];[2:a]volume=0.34[sfx];[3:a]volume=0.12[music];[voice][sfx][music]amix=inputs=3:duration=first:dropout_transition=2[aout]");
 }else{
-  args.push("-map","0:v:0","-map","1:a:0");
+  args.push("-filter_complex","[1:a]volume=1.0[voice];[2:a]volume=0.34[sfx];[voice][sfx]amix=inputs=2:duration=first:dropout_transition=0[aout]");
 }
+args.push("-map","0:v:0","-map","[aout]");
 args.push("-t",(durationMs/1000).toFixed(3),"-vf",vf,"-r","30","-c:v","libx264","-preset","veryfast","-crf","20","-c:a","aac","-b:a","192k","-shortest","-movflags","+faststart",mp4);
 await run("ffmpeg",args);
 await run("ffprobe",["-v","error","-show_entries","format=duration:stream=codec_name,width,height,r_frame_rate","-of","default=noprint_wrappers=1",mp4]);
