@@ -37,6 +37,8 @@ jobs:
           test -s incoming/script.txt || { echo "Paste narration_script in Run workflow or upload incoming/script.txt."; exit 1; }
       - name: Automatically direct the script into scenes and voice delivery
         run: python scripts/editorial-director.py
+      - name: Research story claims and gather source leads per scene
+        run: python scripts/research-script.py
       - name: Validate Python and renderer JavaScript syntax
         run: |
           python -m py_compile scripts/*.py
@@ -95,6 +97,7 @@ jobs:
             output/sound-effects.wav
             output/visual-credits.json
             output/visual-research-report.json
+            output/story-research-report.json
             output/contact-sheet.jpg
             output/quality-pass-1.json
             output/quality-pass-2.json
