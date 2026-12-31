@@ -55,6 +55,17 @@ for index, paragraph in enumerate(paragraphs, 1):
             print(f"[WARN] Research search failed for scene {index}: {exc}")
         if len(found) >= 5: break
         time.sleep(0.1)
+    if found:
+        try:
+            ids = "|".join(str(item["pageid"]) for item in found[:3])
+            pages = get_json({"action":"query","format":"json","pageids":ids,"prop":"extracts","exintro":1,"explaintext":1})
+            for page in pages.get("query", {}).get("pages", {}).values():
+                for item in found:
+                    if item["pageid"] == page.get("pageid"):
+                        item["research_extract"] = (page.get("extract") or "")[:1800]
+                        break
+        except Exception as exc:
+            print(f"[WARN] Could not fetch research extracts for scene {index}: {exc}")
     report.append({"scene":index,"script_excerpt":paragraph[:240],"queries":queries,
                    "status":"research_leads_found" if found else "no_research_leads",
                    "sources":found})
