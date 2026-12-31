@@ -30,15 +30,16 @@ UPLOADED ASSETS:${JSON.stringify(fileList)}`;
  $('promptcopy').value=prompt;
 });
 $('go').addEventListener('click',async()=>{
- const script=$('script').value.trim(),title=$('title').value.trim(),endpoint=$('endpoint').value.trim()||localStorage.getItem('ALFAXNBA_UPLOAD_ENDPOINT');
+ const script=$('script').value.trim(),title=$('title').value.trim(),endpoint=$('endpoint').value.trim()||localStorage.getItem('ALFAXNBA_UPLOAD_ENDPOINT'),accessKey=$('accesskey').value.trim()||localStorage.getItem('ALFAXNBA_UPLOAD_KEY');
  if(!script){$('status').textContent='Add your script first.';return}
  if(!endpoint){$('status').textContent='Paste your Cloudflare Worker URL first.';return}
- localStorage.setItem('ALFAXNBA_UPLOAD_ENDPOINT',endpoint);
+ if(!accessKey){$('status').textContent='Enter the Worker upload access key.';return}
+ localStorage.setItem('ALFAXNBA_UPLOAD_ENDPOINT',endpoint);localStorage.setItem('ALFAXNBA_UPLOAD_KEY',accessKey);
  const btn=$('go');btn.disabled=true;btn.textContent='UPLOADING…';$('status').textContent='Preparing project and uploading assets…';
  try{
   const fd=new FormData();fd.append('title',title);fd.append('script',script);fd.append('editing_plan',$('plan').value.trim());
   for(const f of assets.files)fd.append('assets',f,f.name);
-  const res=await fetch(endpoint.replace(/\/$/,'')+'/submit',{method:'POST',body:fd});
+  const res=await fetch(endpoint.replace(/\/$/,'')+'/submit',{method:'POST',headers:{'Authorization':'Bearer '+accessKey},body:fd});
   const data=await res.json();if(!res.ok)throw new Error(data.error||'Upload failed');
   $('status').textContent='Upload accepted. Render queued!\nJob ID: '+data.job_id+'\nOpen your repository → Actions → ALFAxNBA Documentary Build. Download the MP4 artifact when the run succeeds.';
  }catch(e){$('status').textContent='Could not submit: '+e.message}
