@@ -12,7 +12,7 @@ SCRIPT=INCOMING/"script.txt"
 if not SCRIPT.is_file(): raise SystemExit("Missing incoming/script.txt")
 def split_scenes(raw_text):
  scenes=[]
- for paragraph in [p.strip() for p in raw_text.split("\n\n") if p.strip()]:
+ for paragraph in [p.strip() for p in re.split(r"\x0a\s*\x0a", raw_text) if p.strip()]:
   sentences=[x.strip() for x in re.split(r"(?<=[.!?])\s+(?=[A-Z0-9“\"'])",paragraph) if x.strip()] or [paragraph]
   group=[]; words=0
   for sentence in sentences:
