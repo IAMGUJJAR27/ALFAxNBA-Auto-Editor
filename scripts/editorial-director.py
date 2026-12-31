@@ -59,9 +59,9 @@ def classify(text,i,total):
     if extract_events(text):return "timeline"
     if extract_stats(text):return "stats"
     if re.search(r"\b(?:map|moved from|travelled to|traveled to|based in|in chicago|in detroit|in los angeles|in boston|in new york)\b",t):return "map"
+    if re.search(r"\b(?:connected|connection|relationship|network|influenced|linked|family|brother|father|son|studied|mentor|inspired)\b",t):return "diagram"
     if re.search(r"\b(?:court|possession|shot clock|three.pointer|three pointer|defense|offense|pick.and.roll|playbook|dunk|shot)\b",t):return "game"
     if re.search(r"\b(?:report|document|letter|filing|investigation|lawsuit|transcript|newspaper|headline|memo)\b",t):return "document"
-    if re.search(r"\b(?:connected|connection|relationship|network|influenced|linked|rivalry|against|family|brother|father|son)\b",t):return "diagram"
     if len(named_entities(text))>=2:return "evidence"
     return "portrait" if named_entities(text) else "context"
 
