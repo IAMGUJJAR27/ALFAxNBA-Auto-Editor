@@ -1,6 +1,6 @@
 import { chromium } from "playwright";
 import { spawn } from "node:child_process";
-import { readFile, mkdir, copyFile } from "node:fs/promises";
+import { readFile, mkdir, copyFile, stat } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
@@ -34,7 +34,9 @@ try{
  await copyFile(await video.path(),webm);
 }finally{await browser.close()}
 
-const vf="scale=1080:1920:flags=lanczos,subtitles="+srt.replace(/:/g,"\\\\:")+",format=yuv420p";
+const srtInfo=await stat(srt);
+console.log("Subtitle file verified:",srtInfo.size,"bytes");
+const vf="scale=1080:1920:flags=lanczos,subtitles=filename='"+srt.replace(/:/g,"\\\\:")+"'"+",format=yuv420p";
 const args=["-y","-i",webm,"-i",narration];
 if(cfg.musicBed){
   args.push("-stream_loop","-1","-i",cfg.musicBed);
@@ -43,7 +45,7 @@ if(cfg.musicBed){
 }else{
   args.push("-map","0:v:0","-map","1:a:0");
 }
-args.push("-vf",vf,"-r","30","-c:v","libx264","-preset","veryfast","-crf","20","-c:a","aac","-b:a","192k","-shortest","-movflags","+faststart",mp4);
+args.push("-t",(durationMs/1000).toFixed(3),"-vf",vf,"-r","30","-c:v","libx264","-preset","veryfast","-crf","20","-c:a","aac","-b:a","192k","-shortest","-movflags","+faststart",mp4);
 await run("ffmpeg",args);
 await run("ffprobe",["-v","error","-show_entries","format=duration:stream=codec_name,width,height,r_frame_rate","-of","default=noprint_wrappers=1",mp4]);
 console.log("Final MP4:",mp4);
