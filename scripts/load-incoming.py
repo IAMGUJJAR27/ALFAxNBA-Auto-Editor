@@ -14,7 +14,24 @@ if not script_path.is_file():
     raise SystemExit("Missing incoming/script.txt. Upload your narration script to the incoming folder, then run this workflow again.")
 
 raw = script_path.read_text(encoding="utf-8").strip()
-paragraphs = [p.strip() for p in re.split(r"\n\s*\n", raw) if p.strip()]
+def split_scenes(raw_text):
+    scenes = []
+    for paragraph in [p.strip() for p in re.split(r"\n\s*\n", raw_text) if p.strip()]:
+        sentences = [x.strip() for x in re.split(r"(?<=[.!?])\s+(?=[A-Z0-9“\"'])", paragraph) if x.strip()]
+        if not sentences:
+            sentences = [paragraph]
+        group, words = [], 0
+        for sentence in sentences:
+            count = len(sentence.split())
+            if group and (len(group) >= 2 or words + count > 34):
+                scenes.append(" ".join(group))
+                group, words = [], 0
+            group.append(sentence)
+            words += count
+        if group:
+            scenes.append(" ".join(group))
+    return scenes
+paragraphs = split_scenes(raw)
 if not paragraphs:
     raise SystemExit("incoming/script.txt is empty.")
 
