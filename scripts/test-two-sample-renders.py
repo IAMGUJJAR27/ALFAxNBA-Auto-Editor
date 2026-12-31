@@ -96,7 +96,8 @@ def make_art(path,label,seed,foreground=False):
     im.save(path,quality=88)
 
 def build(slug,script,index):
-    temp=Path(tempfile.mkdtemp(prefix="alfaxnba-"+slug+"-"))
+    (ROOT/"output").mkdir(exist_ok=True)
+    temp=Path(tempfile.mkdtemp(prefix="alfaxnba-"+slug+"-",dir=ROOT/"output"))
     incoming=temp/"incoming"; assets=incoming/"assets"; project=temp/"project"; out=temp/"output"
     incoming.mkdir();assets.mkdir();project.mkdir();out.mkdir()
     (incoming/"script.txt").write_text(script,encoding="utf-8")
