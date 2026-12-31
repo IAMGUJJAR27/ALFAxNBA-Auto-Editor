@@ -114,6 +114,9 @@ for i, paragraph in enumerate(clean):
         row["image"] = images[idx - 1]
     elif auto_match:
         row["image"] = auto_match
+    foreground_match = auto_foregrounds.get(i + 1)
+    if foreground_match:
+        row["foreground_image"] = foreground_match
     idx = scene.get("foreground_index")
     if isinstance(idx, int) and 1 <= idx <= len(images):
         row["foreground_image"] = images[idx - 1]
@@ -140,4 +143,4 @@ story = {
     "assets": {"hero_image": images[0] if images else (auto_images.get(1) or ""), "music_bed": music}
 }
 (PROJECT / "story.json").write_text(json.dumps(story, ensure_ascii=False, indent=2), encoding="utf-8")
-print(f"Loaded project: {title} | scenes: {len(segments)} | uploaded images: {len(images)} | discovered visuals: {len(auto_images)} | music: {'yes' if music else 'no'}")
+print(f"Loaded project: {title} | scenes: {len(segments)} | uploaded images: {len(images)} | discovered backgrounds: {len(auto_images)} | foregrounds: {len(auto_foregrounds)} | music: {'yes' if music else 'no'}")
