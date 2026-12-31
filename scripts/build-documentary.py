@@ -57,7 +57,7 @@ sf.write(OUT / "narration.wav", np.concatenate(joined), 24000)
 
 with (OUT / "captions.srt").open("w", encoding="utf-8") as f:
     for i, (start, end, text) in enumerate(captions, 1):
-        f.write(f"{i}\\n{srt_time(start)} --> {srt_time(end)}\\n{text}\\n\\n")
+        f.write(f"{i}\n{srt_time(start)} --> {srt_time(end)}\n{text}\n\n")
 
 assets = story.get("assets", {})
 hero = ROOT / assets.get("hero_image", "")
