@@ -176,7 +176,7 @@ function graphicHTML(s,kind){
     const safe=esc(term);
     txt=txt.split(safe).join('<span class="highlight">'+safe+'</span>');
   }
-  const redactions=list(s.redactions).length?list(s.redactions).slice(0,5).map(()=>'<span class="redaction">██████</span>').join(" "):'<span class="redaction">████████</span>';
+  const redactions=list(s.redactions).slice(0,5).map(()=>'<span class="redaction">██████</span>').join(" ");
   const footer=s.document_text?(s.source_label||"SOURCE EXCERPT"):"EDITORIAL SUMMARY · NOT A SOURCE DOCUMENT";
   return '<div class="graphic-frame"><div class="paper"><div class="paper-head">'+esc(s.document_title||s.panel_tag||"DOCUMENTARY NOTES")+' / '+esc(s.document_date||"UNDATED")+'</div><div class="paper-copy">'+txt+'<br><br>'+redactions+'</div><div class="paper-foot">'+esc(footer)+'</div></div><div class="stamp">'+esc(s.stamp||"RECORD")+'</div></div>';
  }
