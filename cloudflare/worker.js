@@ -8,12 +8,12 @@ export default {
    try{
     const form=await req.formData(),script=String(form.get("script")||"").trim(),title=String(form.get("title")||"NBA Documentary").slice(0,100);
     if(!script)return json({error:"Script is required"},400);
-    const id=crypto.randomUUID(),prefix="jobs/"+id+"/",assetRows=[];
+    const id=crypto.randomUUID(),prefix="jobs/"+id+"/",assetRows=[];\n    let totalBytes=0;
     const files=form.getAll("assets").filter(x=>x&&typeof x.arrayBuffer==="function");
     if(files.length>16)return json({error:"Maximum 16 assets per project"},400);
     for(let i=0;i<files.length;i++){
-     const file=files[i],name=(file.name||("asset-"+i)).replace(/[^a-zA-Z0-9._-]/g,"_");
-     if(file.size>25*1024*1024) return json({error:"Each asset must be under 25 MB: "+name},413);
+     const file=files[i],name=(file.name||("asset-"+i)).replace(/[^a-zA-Z0-9._-]/g,"_");\n     totalBytes+=file.size;if(totalBytes>7*1024*1024)return json({error:"Total assets must stay under 7 MB"},413);
+     if(file.size>3*1024*1024) return json({error:"Each asset must be under 3 MB for this first upload build: "+name},413);
      const key=prefix+"assets/"+String(i).padStart(2,"0")+"-"+name;
      await env.JOBS.put(key,file.stream(),{httpMetadata:{contentType:file.type||"application/octet-stream"}});
      assetRows.push({key,name,type:file.type,size:file.size});
