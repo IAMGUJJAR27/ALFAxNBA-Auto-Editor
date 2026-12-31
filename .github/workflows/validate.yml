@@ -25,6 +25,8 @@ jobs:
           python-version: '3.11'
       - name: Validate Python syntax
         run: python -m py_compile scripts/*.py
+      - name: Smoke-test narration, SFX and music mixing filters
+        run: python scripts/test-audio-mix.py
       - name: Validate JavaScript syntax
         run: |
           node --check scripts/capture-documentary.mjs
