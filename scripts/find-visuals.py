@@ -66,15 +66,17 @@ for idx,paragraph in enumerate(paragraphs,1):
   for page in pages:
    title=page.get("title","")
    if not title or title in used: continue
+   if any(term in title.lower() for term in ("logo","poster","screenshot","collage","banner","cover","graphic","infographic","icon","emblem","wallpaper")): continue
    info=(page.get("imageinfo") or [{}])[0]; meta=info.get("extmetadata") or {}; mime=info.get("mime","")
    if not licensed(meta) or not mime.startswith("image/") or mime=="image/svg+xml": continue
+   if int(info.get("width",0) or 0)<500 or int(info.get("height",0) or 0)<350: continue
    score,matches=score_for(paragraph,page,meta)
    prev=candidates.get(title)
    if prev is None or score>prev["score"]:
     candidates[title]={"page":page,"info":info,"meta":meta,"score":score,"matches":matches,"query":q}
   time.sleep(.12)
  ranked=sorted(candidates.values(),key=lambda x:x["score"],reverse=True)
- pool=[x for x in ranked[:8] if x["score"]>=0.22]
+ pool=[x for x in ranked[:8] if x["score"]>=0.42]
  # Rotate among relevant candidates using the build ID so reruns can discover fresh alternatives.
  if pool:
   offset=(build_salt+idx*3)%len(pool)
