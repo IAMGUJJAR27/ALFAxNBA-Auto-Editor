@@ -77,6 +77,8 @@ jobs:
             output/captions.srt
             output/sound-effects.wav
             output/visual-credits.json
+            output/visual-research-report.json
+            output/contact-sheet.jpg
             output/quality-report.json
           if-no-files-found: error
           retention-days: 7
