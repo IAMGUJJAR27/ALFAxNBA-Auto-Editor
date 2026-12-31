@@ -56,14 +56,14 @@ jobs:
           for i,p in enumerate(paragraphs):
               kind="hero" if i==0 else ("close" if i==len(paragraphs)-1 else "evidence" if i%2 else "context")
               segments.append({"type":kind,"text":p,"visual":p[:58].upper(),"detail":"ALFAxNBA · DOCUMENTARY"})
-          image=None; music=None
+          images=[]; music=None
           for a in payload["assets"]:
               data=bytes(a["data"]); name=Path(a["name"]).name; suffix=Path(name).suffix.lower()
               if suffix in [".jpg",".jpeg",".png",".webp"] and image is None:
                   image=assets/("hero-source"+suffix); image.write_bytes(data)
               elif suffix in [".mp3",".wav"] and music is None:
                   music=assets/("music-bed"+suffix); music.write_bytes(data)
-          story={"title":manifest["title"],"eyebrow":"ALFAxNBA · UPLOAD STUDIO","voice":"am_michael","segments":segments,"assets":{"hero_image":str(image.relative_to(Path.cwd())) if image else "","music_bed":str(music.relative_to(Path.cwd())) if music else ""}}
+          for i,segment in enumerate(segments):\n              if images: segment["image"]=images[min(i,len(images)-1)]\n          story={"title":manifest["title"],"eyebrow":"ALFAxNBA · UPLOAD STUDIO","voice":"am_michael","segments":segments,"assets":{"hero_image":images[0] if images else "","music_bed":str(music.relative_to(Path.cwd())) if music else ""}}
           (root/"story.json").write_text(json.dumps(story,ensure_ascii=False,indent=2))
           print("Loaded upload:",manifest["title"],"scenes:",len(segments),"assets:",len(payload["assets"]))
           PY
