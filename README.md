@@ -5,9 +5,9 @@ Paste one narration script into **Actions → ALFAxNBA Documentary Build → Run
 ## Automatic pipeline
 
 1. **Script director:** splits the narration into scenes and selects documentary layouts, camera motion, graphic direction, sound cues and delivery style.
-2. **Story research:** searches Wikipedia for per-scene research leads and short extracts; these are not automatic fact approvals. **Visual research:** searches Wikimedia Commons for each scene and downloads candidate assets only when licence metadata is permissive. It records source pages, credits and confidence. Unmatched scenes use designed editorial graphics rather than an unrelated repeated photo.
-3. **Narration direction:** Kokoro generates the American-English voiceover. Scene-level pacing varies by narrative intent, and punctuation plus director-selected pauses create breathing room, suspense and payoff beats.
-4. **Synchronized edit:** each scene duration is derived from its spoken narration segment. Its image, graphics, motion and sound cue run on that scene's timeline.
+2. **Story research:** searches Wikipedia for per-scene research leads and short extracts; these are not automatic fact approvals. **Visual research:** searches Wikimedia Commons separately for every scene and downloads up to two distinct, permissively licensed candidates per beat: a background and a foreground/cutout candidate. A file is assigned to at most one scene in a build. It records source pages, credits and confidence. Unmatched scenes use designed editorial graphics rather than an unrelated repeated photo.
+3. **Narration direction:** Kokoro generates the American-English voiceover. Scene-level pacing varies by narrative intent, punctuation adds sentence pauses, and reveal/impact/document keywords trigger small SFX accents at the spoken phrase—not only at the start of a scene.
+4. **Synchronized edit:** each scene duration is derived from its spoken narration segment. Its own background, optional transparent foreground cutout, graphics, motion and sound cues run on that scene's timeline.
 5. **Render:** Playwright/Chromium and FFmpeg produce a 1080×1920, 30fps MP4 with phrase captions, original procedural sound effects and music ducking.
 6. **Two quality passes:** pass 1 checks file integrity, audio/video streams, resolution, frame rate, scene timing, captions and expected outputs. Pass 2 scans the encoded MP4 for long black gaps, audio clipping and scene-timeline integrity. Both reports are included in the artifact.
 
@@ -26,7 +26,7 @@ Use blank lines to separate story beats/scenes. Keep each paragraph focused on o
 
 Thirteen Claude Code skills remain under `.claude/skills/` for deeper manual creative work. They are not required for the script-only workflow and do not execute automatically in Claude Free on Android.
 
-## Important limits — no false promises
+## Sample video regression tests\n\nEvery push to the feature branch starts **ALFAxNBA Two-Script Sample Video Test**. It creates separate Jordan–Kobe and Bad Boys Pistons sample MP4s, renders different scene types with unique test-only visuals, then runs both quality passes. Download the `alfaxnba-two-script-sample-videos` artifact from that workflow to inspect both sample videos and contact sheets. These synthetic visuals test the editing engine; they are not archival images.\n\n## Important limits — no false promises
 
 - The voice engine is Kokoro TTS. The director varies speed and inserts timed pauses; it does not provide a controllable human actor's full emotional performance. Natural emphasis still depends on script punctuation and model prosody.
 - Wikimedia Commons research is automated candidate discovery, not proof that an image shows the exact player, game or moment. Check the included source/credit report and watch the MP4 before publishing.
