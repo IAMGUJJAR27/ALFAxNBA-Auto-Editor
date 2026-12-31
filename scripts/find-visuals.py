@@ -39,10 +39,18 @@ def get_json(url):
         return json.loads(response.read().decode("utf-8"))
 
 def allowed_license(meta):
-    raw = " ".join(str(meta.get(k, "")) for k in ("LicenseShortName", "UsageTerms", "Copyrighted")).lower()
-    if any(x in raw for x in ("noncommercial", "no derivatives", "fair use", "all rights reserved", "unknown")):
+    raw = " ".join(str(meta.get(k, "")) for k in ("LicenseShortName", "UsageTerms")).lower()
+    normalized = re.sub(r"[^a-z0-9]+", "-", raw)
+    # Reject non-commercial and no-derivatives variants: the editor crops,
+    # layers and modifies visuals, and the channel may be monetized.
+    forbidden = ("noncommercial", "non-commercial", "by-nc", "by-nd",
+                 "no-derivatives", "no derivatives", "fair-use",
+                 "all-rights-reserved", "unknown")
+    if any(term in normalized or term in raw for term in forbidden):
         return False
-    return any(x in raw for x in ("cc0", "public domain", "cc by", "cc-by", "cc by-sa", "cc-by-sa", "gfdl"))
+    allowed = ("cc0", "public-domain", "public domain", "cc-by", "cc by",
+               "cc-by-sa", "cc by-sa", "gfdl")
+    return any(term in normalized or term in raw for term in allowed)
 
 manifest = []
 for index, paragraph in enumerate(paragraphs, 1):
