@@ -1,110 +1,42 @@
-# ALFAxNBA Auto Editor — GitHub-only workflow
+# ALFAxNBA Auto Editor — Script-Only Run
 
-The project uses the existing Playwright + Chromium + FFmpeg + Kokoro renderer. No Cloudflare, R2, paid API or card setup is required for the standard build. Claude Free prepares an editing plan manually; GitHub Actions performs the render.
+The normal workflow needs **only one input: your narration script**. It runs on GitHub Actions with the existing Playwright + Chromium + FFmpeg + Kokoro renderer. No Cloudflare account, payment details, R2 bucket, paid API or Claude editing plan is required.
 
-## Upload from Android
+## Android steps
 
-1. Open the repository and switch to `feature/stage-1-smoke-render`.
-2. Open `incoming/` and tap **Add file → Upload files**.
-3. Upload narration as `script.txt` into `incoming/`.
-4. Upload images and optional music into `incoming/assets/`. Supported: JPG, JPEG, PNG, WEBP, MP3, WAV.
-5. Keep one paragraph per scene, separated by a blank line. Optional labels: `[HOOK]`, `[EVIDENCE]`, `[CONTEXT]`, `[TURNING POINT]`, `[ENDING]`.
-6. Optional: add `editing-plan.json` and/or `project-title.txt` to `incoming/`.
-7. Commit to `feature/stage-1-smoke-render`.
+1. Open the [feature branch](https://github.com/IAMGUJJAR27/ALFAxNBA-Auto-Editor/tree/feature/stage-1-smoke-render).
+2. Open [GitHub Actions](https://github.com/IAMGUJJAR27/ALFAxNBA-Auto-Editor/actions).
+3. Select **ALFAxNBA Documentary Build** → **Run workflow**.
+4. Paste the full script into **narration_script**. Blank lines separate scenes/story beats. Leave the title blank if you do not need an override.
+5. Run the workflow.
+6. Wait for **Quality pass 1** and **Quality pass 2** to succeed.
+7. Download **alfaxnba-documentary-build**.
 
-For image indexes in an editing plan, number only the manually uploaded image files in alphabetical filename order. The automatic Commons files are excluded from those manual indexes. Use a transparent PNG directly or set `foreground_index` for an opaque subject image that should be cut out.
+You do not need to upload photos or create `editing-plan.json`. The system searches for per-scene visual candidates automatically and uses editorial graphics when it cannot find a suitable image.
 
-## Script-to-visual discovery
+## What happens automatically
 
-Before rendering, `scripts/find-visuals.py` searches Wikimedia Commons for a visual candidate for each script paragraph. It only downloads metadata-labelled public-domain or permissive licences and writes `output/visual-credits.json`. The finder may return no result or a visually unsuitable result; review every result and its file page before publishing. If an image is selected manually in the plan, it takes priority over the Commons candidate.
+- Directs the script into a sequence of documentary scenes.
+- Chooses layouts, camera movement, graphics, scene sound cues and a delivery mode.
+- Searches Wikimedia Commons for each scene and records visual source/licence metadata.
+- Generates Kokoro American-English narration with scene-specific pacing and timed pauses.
+- Times every visual scene to its narration segment.
+- Renders vertical 1080×1920 / 30fps MP4, captions, sound effects and music mix.
+- Runs two separate automated QA passes and exports both reports plus a contact sheet.
 
-## Optional open-source AI image generation (ComfyUI)
+## Voice delivery
 
-The default build does not require a GPU or AI image service. For original illustrative backgrounds, you can optionally connect an accessible ComfyUI server:
+The director uses a single consistent American-English voice. It adjusts speaking speed by story beat and inserts pauses after sentences and scenes. This adds rhythm and tension, but Kokoro does not expose full human-actor emotional controls; listen to the result before publishing.
 
-1. Run ComfyUI on a GPU machine/server you control, and install a compatible checkpoint model.
-2. Copy `studio/comfyui-api-workflow.example.json` to `incoming/comfyui-api-workflow.json`; replace `YOUR_CHECKPOINT.safetensors` with the exact installed checkpoint filename. Or export your own workflow using **Save (API Format)**.
-3. Keep the tokens `{{POSITIVE_PROMPT}}`, `{{NEGATIVE_PROMPT}}`, `{{SEED}}` and `{{FILENAME_PREFIX}}` in the matching node inputs. The example already contains them.
-4. In GitHub repository **Settings → Secrets and variables → Actions → New repository secret**, add `COMFYUI_URL` with the server's reachable base URL. Add `COMFYUI_API_KEY` if your server requires a bearer/API key.
-5. In `editing-plan.json`, set `generate_visual: true` to force generation for a scene, and optionally provide a specific `visual_prompt`. Without that flag, generation is only attempted for scenes still lacking a discovered or uploaded image.
+## Visual research and factual safety
 
-This is an optional bridge to a ComfyUI server you operate or have permission to use. It does **not** provide free hosted GPU compute. A server must be reachable by GitHub Actions. Never expose an unauthenticated ComfyUI instance to the public internet. Generated images are illustrative assets, not historical evidence, official NBA imagery, or proof of an event. The generation cap defaults to two images per build to avoid exhausting runner time. The rest of the build continues when ComfyUI is not configured.
+Wikimedia Commons candidates are filtered by licence metadata and matched against each script paragraph. A candidate is not proof of identity or event accuracy. When no good candidate is found, the system does not reuse an unrelated photo; it relies on the scene's designed graphic treatment. Check `visual-credits.json`, `visual-research-report.json` and the contact sheet.
 
-## Scene types and editing plan
+Optional AI illustration generation still requires a ComfyUI server and GPU that you control. No free hosted GPU is included. Never present AI artwork as real archival evidence.
 
-Supported types: `hero`, `portrait`, `evidence`, `document`, `map`, `timeline`, `diagram`, `stats`, `quote`, `game`, `context`, `close`.
+## Two quality passes
 
-Supported motion: `slow_push`, `pan_left`, `pan_right`, `drift`, `hold`.
+- **Pass 1:** MP4 streams, vertical resolution, frame rate, duration, audio presence, scene timeline, caption timing and expected outputs.
+- **Pass 2:** encoded playback scan for long black gaps, audio peak/clipping risk, scene timing consistency and review-sheet availability.
 
-Supported scene sound cues: `impact`, `whoosh`, `paper`, `click`, `riser`, `thump`, `none`.
-
-Claude Free prompt (paste your script and the image list after this instruction):
-
-```text
-Act as a senior investigative NBA documentary director and motion-graphics editor. Return ONLY valid JSON with top-level style, voice, voice_speed and scenes. Use voice `am_michael` and voice_speed `1.0` unless you know another voice ID available in the installed Kokoro model. Allowed speed range is 0.85–1.15. Create exactly one scene per blank-line-separated script paragraph and keep narration unchanged. Select from: hero, portrait, evidence, document, map, timeline, diagram, stats, quote, game, context, close. Use restrained charcoal, archival paper, warm amber and muted red; realistic photo layers; depth, purposeful camera motion and varied layouts. Avoid neon, robots, repeated cards, generic slideshows and text-heavy screens.
-
-Never invent facts, dates, locations, statistics, quotes, sources, player movement or relationships. Use quote only for exact sourced wording. Use document text only from an actual supplied source. Use timeline events, stats, map points, diagram nodes/edges or court points only when the script or provided sources support them. Do not represent AI art as real documentary evidence.
-
-Return this scene-object structure (omit unused optional properties):
-{
-  "type": "hero|portrait|evidence|document|map|timeline|diagram|stats|quote|game|context|close",
-  "kicker": "short uppercase label",
-  "visual": "short headline",
-  "detail": "short supporting line",
-  "panel_tag": "graphic heading",
-  "panel_title": "graphic title",
-  "panel_note": "metadata",
-  "stamp": "short stamp",
-  "source_label": "verified source label only",
-  "document_title": "real document title",
-  "document_date": "verified date",
-  "document_text": "short source excerpt",
-  "quote": "exact sourced quote",
-  "attribution": "verified speaker/source",
-  "image_index": 1,
-  "foreground_index": null,
-  "secondary_image_index": null,
-  "motion": "slow_push|pan_left|pan_right|drift|hold",
-  "sfx": "impact|whoosh|paper|click|riser|thump|none",
-  "visual_prompt": "illustrative background prompt only",
-  "generate_visual": false,
-  "events": [{"date":"verified date","title":"event","detail":"short note"}],
-  "stats": [{"title":"card heading","value":"verified fact or metric","note":"context"}],
-  "nodes": [{"label":"supported node"}],
-  "edges": [{"from":0,"to":1}],
-  "route_points": [{"x":18,"y":60,"label":"point"}],
-  "court_points": [{"x":20,"y":68}]
-}
-Image indexes refer to the manually uploaded images in alphabetical filename order. Set unused indexes to null. Use foreground_index only for a clear subject that can be separated. Set generate_visual true only when an illustrative background should replace the discovered/uploaded visual. Use no generated faces, logos, fake documents, fake quotes or fake source material.
-
-SCRIPT:
-[PASTE SCRIPT]
-
-MANUALLY UPLOADED IMAGE FILENAMES IN ALPHABETICAL ORDER:
-[PASTE FILENAMES]
-```
-
-Save the JSON as `incoming/editing-plan.json`.
-
-## Render
-
-1. Open **Actions → ALFAxNBA Documentary Build**.
-2. Tap **Run workflow**, select `feature/stage-1-smoke-render`, then run.
-3. Download artifact `alfaxnba-documentary-build` after the run succeeds.
-
-The artifact includes the MP4, narration WAV, phrase-timed SRT captions, original procedural SFX, visual-credit manifest and quality report.
-
-## Included Claude Code skills
-
-The repository contains thirteen skills under `.claude/skills/`: documentary direction, script writing, source fact-checking, visual research, scene architecture, evidence/document design, maps/timelines/diagrams, portrait cutouts, voiceover direction, caption direction, sound design, licensing audit and final quality control. These are project instructions for Claude Code, not executable features and not an API entitlement in Claude Free.
-
-## Honest limitations
-
-- ComfyUI image generation requires your own reachable server and compute. It is not included as free hosted GPU.
-- Commons discovery is a candidate finder, not a guarantee that each result is relevant or cleared for every use. Inspect credits and licence conditions.
-- Phrase captions are estimated from Kokoro text chunks and audio duration; they are not yet phoneme-level forced alignment.
-- Automatic QA checks output integrity, dimensions, audio presence/non-silence and expected artifacts. It cannot judge factual truth, visual relevance, cutout quality or editorial taste.
-- GitHub Free has Actions usage and storage limits. Unlimited cloud rendering is not possible.
-- Claude Free does not automatically run as a backend. You use it manually to create `editing-plan.json`.
-
-Use only media you own or are licensed to use. Do not upload copyrighted NBA broadcast footage or player photos unless you have permission or a valid licence.
+The checks can reject technical defects, but cannot verify the historical truth of a photo, judge whether narration sounds emotionally convincing, or replace watching the full MP4. GitHub Actions quotas apply.
