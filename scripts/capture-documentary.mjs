@@ -50,7 +50,8 @@ try{
 
 const srtInfo=await stat(srt);
 if(srtInfo.size===0) throw new Error("Captions file is empty.");
-const vf="scale=1080:1920:flags=lanczos,subtitles=filename='"+srt+"'"+",format=yuv420p";
+const subtitleStyle="FontName=Liberation Sans,FontSize=44,PrimaryColour=&H00EAEFF1,OutlineColour=&HCC0A0A0A,BorderStyle=1,Outline=3,Shadow=1,Alignment=2,MarginV=230,MarginL=78,MarginR=78";
+const vf="scale=1080:1920:flags=lanczos,subtitles=filename='"+srt+"':force_style='"+subtitleStyle+"',format=yuv420p";
 const args=["-y","-i",webm,"-i",narration,"-i",soundEffects];
 if(cfg.musicBed){
   args.push("-stream_loop","-1","-i",cfg.musicBed);
