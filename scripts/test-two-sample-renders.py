@@ -133,11 +133,11 @@ def build(slug,script,index):
     narration=out/"narration.wav"
     with wave.open(str(narration),"wb") as w:
         w.setnchannels(1);w.setsampwidth(2);w.setframerate(rate)
-        silence=b"\\x00\\x00"*int(rate*.36)
+        silence=b"\x00\x00"*int(rate*.36)
         for part in audio_parts:w.writeframes(part);w.writeframes(silence)
     with (out/"captions.srt").open("w",encoding="utf-8") as f:
         for i,(start,end,text) in enumerate(captions,1):
-            f.write(f"{i}\\n{srt_time(start)} --> {srt_time(end)}\\n{text}\\n\\n")
+            f.write(f"{i}\n{srt_time(start)} --> {srt_time(end)}\n{text}\n\n")
     total_frames=sum(len(x)//2 for x in audio_parts)+len(segments)*int(rate*.36)
     make_sfx(out/"sound-effects.wav",total_frames,rate,cues)
     cfg={"title":slug,"eyebrow":"ALFAXNBA / SAMPLE REGRESSION","segments":segments,"durations":durations,
