@@ -13,7 +13,8 @@ if not SCRIPT.is_file(): raise SystemExit("Missing incoming/script.txt")
 def split_scenes(raw_text):
  scenes=[]
  for paragraph in [p.strip() for p in re.split(r"
-\s*\n",raw_text) if p.strip()]:
+\s*
+",raw_text) if p.strip()]:
   sentences=[x.strip() for x in re.split(r"(?<=[.!?])\s+(?=[A-Z0-9“\"'])",paragraph) if x.strip()] or [paragraph]
   group=[]; words=0
   for sentence in sentences:
@@ -54,7 +55,8 @@ def score_for(text,page,meta):
  matches=sorted(st&(title|desc))
  return min(1.0,(2.5*len(st&title)+0.7*len(st&desc))/max(5.0,2.0*min(5,len(st)))),matches
 
-used=set(); manifest=[]; reports=[]\nbuild_salt=int(os.environ.get("GITHUB_RUN_ID","0") or 0)
+used=set(); manifest=[]; reports=[]
+build_salt=int(os.environ.get("GITHUB_RUN_ID","0") or 0)
 for idx,paragraph in enumerate(paragraphs,1):
  qs=queries(paragraph); candidates={}
  for q in qs:
