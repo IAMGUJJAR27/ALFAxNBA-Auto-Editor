@@ -1,0 +1,54 @@
+name: ALFAxNBA Documentary Build
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'projects/nba/story.json'
+      - 'render/documentary.html'
+      - 'scripts/build-documentary.py'
+      - 'scripts/capture-documentary.mjs'
+      - '.github/workflows/build-documentary.yml'
+    branches:
+      - feature/stage-1-smoke-render
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install FFmpeg and speech runtime
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg espeak-ng
+          python -m pip install --upgrade pip
+          pip install torch==2.6.0+cpu --index-url https://download.pytorch.org/whl/cpu
+          pip install -r requirements-voice.txt numpy
+      - name: Install Playwright Chromium
+        run: |
+          npm install
+          npx playwright install --with-deps chromium
+      - name: Generate narration and subtitle timing
+        run: python scripts/build-documentary.py
+      - name: Capture scenes and assemble MP4
+        run: node scripts/capture-documentary.mjs
+      - name: Upload final MP4 and working assets
+        uses: actions/upload-artifact@v4
+        with:
+          name: alfaxnba-documentary-build
+          path: |
+            output/alfaxnba-documentary.mp4
+            output/narration.wav
+            output/captions.srt
+          if-no-files-found: error
+          retention-days: 7
