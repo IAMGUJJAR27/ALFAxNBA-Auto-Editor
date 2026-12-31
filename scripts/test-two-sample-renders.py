@@ -156,6 +156,8 @@ def build(slug,script,index):
     shutil.copy2(out/"alfaxnba-documentary.mp4",sample/f"{slug}-sample.mp4")
     shutil.copy2(out/"contact-sheet.jpg",sample/f"{slug}-contact-sheet.jpg")
     shutil.copy2(out/"quality-report.json",sample/f"{slug}-quality-report.json")
+    shutil.copy2(out/"visual-credits.json",sample/f"{slug}-visual-credits.json")
+    shutil.copy2(out/"visual-research-report.json",sample/f"{slug}-visual-research-report.json")
     print(f"[PASS] {slug}: {len(segments)} scenes, {len(set(kinds))} layout types, {len(sample_assets)} unique test visuals, two QA passes.")
 
 for i,(slug,script) in enumerate(SAMPLES,1): build(slug,script,i)
