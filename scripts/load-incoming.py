@@ -72,7 +72,7 @@ for file in sorted(ASSETS.iterdir()) if ASSETS.exists() else []:
     shutil.copy2(file, target)
     rel = str(target.relative_to(ROOT))
     if suffix in [".jpg", ".jpeg", ".png", ".webp"]:
-        auto_match = re.match("auto_visual_scene_(\\d+)", file.stem)
+        auto_match = re.match(r"auto_visual_scene_(\d+)_(bg|fg)", file.stem)
         if auto_match:
             auto_images[int(auto_match.group(1))] = rel
         else:
