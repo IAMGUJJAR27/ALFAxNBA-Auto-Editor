@@ -73,9 +73,12 @@ jobs:
           for i,segment in enumerate(segments):
               scene=planned[i] if planned else {}
               image_index=scene.get("image_index")
+              foreground_index=scene.get("foreground_index")
               if images:
                   if isinstance(image_index,int) and 1 <= image_index <= len(images): segment["image"]=images[image_index-1]
                   else: segment["image"]=images[min(i,len(images)-1)]
+                  if isinstance(foreground_index,int) and 1 <= foreground_index <= len(images):
+                      segment["foreground_image"]=images[foreground_index-1]
           story={"title":manifest["title"],"eyebrow":"ALFAxNBA · UPLOAD STUDIO","voice":"am_michael","segments":segments,"assets":{"hero_image":images[0] if images else "","music_bed":str(music.relative_to(Path.cwd())) if music else ""}}
           (root/"story.json").write_text(json.dumps(story,ensure_ascii=False,indent=2))
           print("Loaded upload:",manifest["title"],"scenes:",len(segments),"assets:",len(payload["assets"]))
