@@ -4,7 +4,7 @@ from pathlib import Path
 import argparse, json, re, subprocess
 
 ROOT = Path(__file__).resolve().parents[1]
-OUT = ROOT / "output"
+OUT = Path(__import__("os").environ.get("ALFAXNBA_OUTPUT_DIR", ROOT / "output")).resolve()
 VIDEO = OUT / "alfaxnba-documentary.mp4"
 parser = argparse.ArgumentParser()
 parser.add_argument("--pass", dest="qa_pass", choices=["1", "2"], required=True)
