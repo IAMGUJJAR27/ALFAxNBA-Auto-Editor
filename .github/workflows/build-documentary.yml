@@ -7,17 +7,6 @@ on:
         description: "Upload Studio job ID (leave blank for repository demo story)"
         required: false
         type: string
-  push:
-    paths:
-      - 'projects/nba/story.json'
-      - 'projects/nba/assets/**'
-      - 'render/documentary.html'
-      - 'scripts/build-documentary.py'
-      - 'scripts/capture-documentary.mjs'
-      - '.github/workflows/build-documentary.yml'
-    branches:
-      - feature/stage-1-smoke-render
-
 permissions:
   contents: read
 
