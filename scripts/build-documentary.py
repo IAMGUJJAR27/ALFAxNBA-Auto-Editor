@@ -88,7 +88,7 @@ if not segments:
 pipeline = KPipeline(lang_code=story.get("language", "a"))
 voice = story.get("voice", "am_michael")
 speed = float(story.get("voice_speed", 1.0))
-audio_parts, durations, captions, scene_starts, scene_pauses = [], [], [], [], []
+audio_parts, durations, captions, scene_starts, scene_pauses, sfx_cues = [], [], [], [], [], []
 cursor = 0.0
 
 for index, segment in enumerate(segments, 1):
@@ -105,6 +105,17 @@ for index, segment in enumerate(segments, 1):
             continue
         chunks.append(chunk)
         chunk_text = str(graphemes or "").strip() or text
+        cue_text = chunk_text.lower()
+        # Place small sound accents on the spoken reveal/impact phrase, not just at scene start.
+        cue_kind = None
+        if re.search(r"\\b(?:but then|suddenly|revealed|shocking|secret|never|betrayed|refused|finally|the truth)\\b", cue_text):
+            cue_kind = "riser"
+        elif re.search(r"\\b(?:dunk|exploded|dominated|crushed|record|scored|historic|unbelievable)\\b", cue_text):
+            cue_kind = "impact"
+        elif re.search(r"\\b(?:report|letter|document|evidence|newspaper|headline)\\b", cue_text):
+            cue_kind = "paper"
+        if cue_kind and len([x for x in sfx_cues if x[0] >= cursor and x[0] < cursor + 999]) < 3:
+            sfx_cues.append((cursor + local_cursor, cue_kind))
         chunk_duration = len(chunk) / SAMPLE_RATE
         add_phrase_captions(local_captions, local_cursor, chunk_duration, chunk_text)
         local_cursor += chunk_duration
@@ -149,6 +160,8 @@ defaults = {
 }
 for i, (segment, start) in enumerate(zip(segments, scene_starts)):
     add_sfx(sfx, start, segment.get("sfx", defaults.get(segment.get("type"), "whoosh")), rng)
+for cue_time, cue_kind in sfx_cues:
+    add_sfx(sfx, cue_time, cue_kind, rng)
 peak = float(np.max(np.abs(sfx))) if len(sfx) else 0
 if peak > 0.92:
     sfx *= 0.92 / peak
