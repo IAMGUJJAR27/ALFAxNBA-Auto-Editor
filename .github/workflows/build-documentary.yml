@@ -35,14 +35,20 @@ jobs:
           python -m pip install --upgrade pip
           pip install torch==2.6.0+cpu --index-url https://download.pytorch.org/whl/cpu
           pip install -r requirements-voice.txt numpy
+      - name: Install visual preparation tools
+        run: pip install -r requirements-visual.txt
+      - name: Prepare transparent foreground cutouts
+        run: python scripts/prepare-assets.py
       - name: Install Playwright Chromium
         run: |
           npm install
           npx playwright install --with-deps chromium
-      - name: Generate narration and subtitle timing
+      - name: Generate narration, phrase captions and sound design
         run: python scripts/build-documentary.py
       - name: Capture scenes and assemble MP4
         run: node scripts/capture-documentary.mjs
+      - name: Run final MP4 quality checks
+        run: python scripts/quality-check.py
       - name: Upload final MP4 and working assets
         uses: actions/upload-artifact@v4
         with:
@@ -53,5 +59,6 @@ jobs:
             output/captions.srt
             output/sound-effects.wav
             output/visual-credits.json
+            output/quality-report.json
           if-no-files-found: error
           retention-days: 7
