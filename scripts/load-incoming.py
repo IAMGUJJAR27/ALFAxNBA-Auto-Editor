@@ -68,12 +68,17 @@ for i, paragraph in enumerate(clean):
     scene = planned[i] if planned else {}
     fallback = markers[i] or ("hero" if i == 0 else ("close" if i == len(clean)-1 else ("evidence" if i % 2 else "context")))
     kind = scene.get("type", fallback)
-    if kind not in ["hero", "evidence", "context", "close"]:
+    if kind not in ["hero", "evidence", "context", "close", "portrait", "document", "map", "timeline", "diagram", "stats", "quote", "game"]:
         kind = fallback
     row = {"type": kind, "text": paragraph, "visual": str(scene.get("visual") or paragraph[:58].upper()), "detail": str(scene.get("detail") or "ALFAxNBA · DOCUMENTARY")}
-    for key in ["kicker", "panel_tag", "panel_title", "panel_note", "stamp", "motion", "sfx"]:
+    for key in ["kicker", "panel_tag", "panel_title", "panel_note", "stamp", "motion", "sfx", "source_label", "document_date", "document_title", "quote", "attribution", "map_label", "metric_label"]:
         if scene.get(key) is not None:
             row[key] = str(scene[key])
+    for key in ["events", "stats", "nodes", "edges", "route_points", "court_points", "highlight_terms", "redactions"]:
+        if isinstance(scene.get(key), list):
+            row[key] = scene[key]
+    if isinstance(scene.get("document_text"), str):
+        row["document_text"] = scene["document_text"]
     # Prefer an explicitly selected image, then the matching discovered visual.
     auto_match = auto_images.get(i + 1)
     idx = scene.get("image_index")
@@ -86,6 +91,9 @@ for i, paragraph in enumerate(clean):
     idx = scene.get("foreground_index")
     if isinstance(idx, int) and 1 <= idx <= len(images):
         row["foreground_image"] = images[idx - 1]
+    idx = scene.get("secondary_image_index")
+    if isinstance(idx, int) and 1 <= idx <= len(images):
+        row["secondary_image"] = images[idx - 1]
     segments.append(row)
 
 story = {
