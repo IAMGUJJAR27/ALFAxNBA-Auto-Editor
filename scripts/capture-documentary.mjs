@@ -55,9 +55,9 @@ const vf="scale=1080:1920:flags=lanczos,subtitles=filename='"+srt+"':force_style
 const args=["-y","-i",webm,"-i",narration,"-i",soundEffects];
 if(cfg.musicBed){
   args.push("-stream_loop","-1","-i",cfg.musicBed);
-  args.push("-filter_complex","[1:a]highpass=f=70,acompressor=threshold=-20dB:ratio=2:attack=15:release=250,volume=1.0[voice];[2:a]volume=0.28[sfx];[3:a]volume=0.10[music];[voice][sfx][music]amix=inputs=3:duration=first:dropout_transition=2,alimiter=limit=0.95[aout]");
+  args.push("-filter_complex","[1:a]highpass=f=70,acompressor=threshold=-20dB:ratio=2:attack=15:release=250,volume=1.0[voice];[2:a]volume=0.28[sfx];[3:a]volume=0.22[rawmusic];[rawmusic][voice]sidechaincompress=threshold=0.025:ratio=8:attack=25:release=500:makeup=1[ducked];[voice][sfx][ducked]amix=inputs=3:duration=first:dropout_transition=2,loudnorm=I=-16:TP=-1.5:LRA=11,alimiter=limit=0.95[aout]");
 }else{
-  args.push("-filter_complex","[1:a]highpass=f=70,acompressor=threshold=-20dB:ratio=2:attack=15:release=250,volume=1.0[voice];[2:a]volume=0.28[sfx];[voice][sfx]amix=inputs=2:duration=first:dropout_transition=0,alimiter=limit=0.95[aout]");
+  args.push("-filter_complex","[1:a]highpass=f=70,acompressor=threshold=-20dB:ratio=2:attack=15:release=250,volume=1.0[voice];[2:a]volume=0.28[sfx];[voice][sfx]amix=inputs=2:duration=first:dropout_transition=0,loudnorm=I=-16:TP=-1.5:LRA=11,alimiter=limit=0.95[aout]");
 }
 args.push("-map","0:v:0","-map","[aout]");
 args.push("-t",(durationMs/1000).toFixed(3),"-vf",vf,"-r","30","-c:v","libx264","-preset","veryfast","-crf","19","-pix_fmt","yuv420p","-c:a","aac","-b:a","192k","-shortest","-movflags","+faststart",mp4);
