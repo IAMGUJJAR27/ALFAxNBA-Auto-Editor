@@ -30,7 +30,7 @@ The director uses a single consistent American-English voice. It adjusts speakin
 
 ## Visual research and factual safety
 
-Wikimedia Commons candidates are filtered by licence metadata and matched against each script paragraph. A candidate is not proof of identity or event accuracy. When no good candidate is found, the system does not reuse an unrelated photo; it relies on the scene's designed graphic treatment. Check `visual-credits.json`, `visual-research-report.json` and the contact sheet.
+Wikipedia research leads and Wikimedia Commons visual candidates are collected per scene. Commons candidates are filtered by licence metadata and matched against each script paragraph. A candidate is not proof of identity or event accuracy. When no good candidate is found, the system does not reuse an unrelated photo; it relies on the scene's designed graphic treatment. Check `visual-credits.json`, `visual-research-report.json` and the contact sheet.
 
 Optional AI illustration generation still requires a ComfyUI server and GPU that you control. No free hosted GPU is included. Never present AI artwork as real archival evidence.
 
