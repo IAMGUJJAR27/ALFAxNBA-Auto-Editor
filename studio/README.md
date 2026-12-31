@@ -26,7 +26,7 @@ You do not need to upload photos or create `editing-plan.json`. The director aut
 
 ## Two-script sample MP4 regression
 
-Every push also runs **ALFAxNBA Two-Script Sample Video Test**. It builds two different story scripts (Jordan–Kobe and Bad Boys Pistons) into separate vertical MP4s using unique test-only scene visuals, then runs both QA passes on each file. Download the `alfaxnba-two-script-sample-videos` artifact from that workflow to inspect both sample videos, contact sheets and QA reports. Test visuals are synthetic and are not historical NBA photos.
+Every push also runs **ALFAxNBA Two-Script Sample Video Test**. It builds two different story scripts (Jordan–Kobe and Bad Boys Pistons) into separate vertical MP4s using fresh per-scene Wikimedia candidates and unique synthetic fallbacks only for missing matches, then runs both QA passes on each file. Download the `alfaxnba-two-script-sample-videos` artifact from that workflow to inspect both sample videos, contact sheets and QA reports. Test visuals are synthetic and are not historical NBA photos.
 
 ## Voice delivery
 
