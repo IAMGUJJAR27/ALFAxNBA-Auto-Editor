@@ -20,7 +20,7 @@ The `cloudflare/wrangler.toml` file contains the non-secret GitHub variables. If
 
 Add Worker secrets (never paste these into source files):
 - `GITHUB_TOKEN`: a GitHub fine-grained personal access token scoped only to this repository, with Actions: Read and write.
-- `UPLOAD_GATE_TOKEN`: a long random secret you generate.
+- `UPLOAD_GATE_TOKEN`: a long random secret you generate (used by GitHub Actions to download job assets).\n- `STUDIO_UPLOAD_KEY`: a separate long random secret that you enter in the Studio page to authorize uploads.
 
 ### 3. Add GitHub repository settings
 Repository → Settings → Secrets and variables → Actions:
@@ -35,7 +35,7 @@ Select this repository and configure:
 - Build command: leave empty
 - Build output directory: `.`
 
-Deploy. Open the Pages URL on your phone. Paste the Worker URL into the Upload server URL field once.
+Deploy. Open the Pages URL on your phone. Paste the Worker URL into the Upload server URL field and enter the `STUDIO_UPLOAD_KEY` once.
 
 ## Use it
 1. Paste a script. Separate scenes with blank lines.
