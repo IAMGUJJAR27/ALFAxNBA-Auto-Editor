@@ -36,7 +36,7 @@ try{
 
 const srtInfo=await stat(srt);
 console.log("Subtitle file verified:",srtInfo.size,"bytes");
-const vf="scale=1080:1920:flags=lanczos,subtitles=filename='"+srt.replace(/:/g,"\\\\:")+"'"+",format=yuv420p";
+const vf="scale=1080:1920:flags=lanczos,subtitles=filename='"+srt+"'"+",format=yuv420p";
 const args=["-y","-i",webm,"-i",narration];
 if(cfg.musicBed){
   args.push("-stream_loop","-1","-i",cfg.musicBed);
