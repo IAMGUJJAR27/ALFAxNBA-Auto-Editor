@@ -35,8 +35,15 @@ def named_entities(text):
     return out[:5]
 
 def extract_stats(text):
-    found=re.findall(r"\b\d+(?:\.\d+)?(?:%|\s*(?:points|rebounds|assists|years|games|seasons|million|billion))?\b",text,re.I)
-    return [{"value":x.strip(),"label":"SCRIPT DETAIL","note":"Taken from narration"} for x in found[:4]]
+    pattern=re.compile(r"\b\d+(?:\.\d+)?(?:%|\s*(?:points|rebounds|assists|years|games|seasons|million|billion))?\b",re.I)
+    found=[]
+    for match in pattern.finditer(text):
+        before=" ".join(text[:match.start()].split()[-3:])
+        after=" ".join(text[match.end():].split()[:2])
+        label=(before+" "+after).strip().upper() or "SCRIPT NUMBER"
+        found.append({"value":match.group(0).strip(),"label":label[:38],"note":"Extracted from narration"})
+        if len(found)>=4: break
+    return found
 
 def extract_events(text):
     dates=re.findall(r"\b(?:19|20)\d{2}\b|\b(?:January|February|March|April|May|June|July|August|September|October|November|December)\s+\d{1,2}(?:,\s*\d{4})?\b",text,re.I)
