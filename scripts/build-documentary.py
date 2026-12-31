@@ -108,11 +108,11 @@ for index, segment in enumerate(segments, 1):
         cue_text = chunk_text.lower()
         # Place small sound accents on the spoken reveal/impact phrase, not just at scene start.
         cue_kind = None
-        if re.search(r"\\b(?:but then|suddenly|revealed|shocking|secret|never|betrayed|refused|finally|the truth)\\b", cue_text):
+        if re.search(r"\b(?:but then|suddenly|revealed|shocking|secret|never|betrayed|refused|finally|the truth)\b", cue_text):
             cue_kind = "riser"
-        elif re.search(r"\\b(?:dunk|exploded|dominated|crushed|record|scored|historic|unbelievable)\\b", cue_text):
+        elif re.search(r"\b(?:dunk|exploded|dominated|crushed|record|scored|historic|unbelievable)\b", cue_text):
             cue_kind = "impact"
-        elif re.search(r"\\b(?:report|letter|document|evidence|newspaper|headline)\\b", cue_text):
+        elif re.search(r"\b(?:report|letter|document|evidence|newspaper|headline)\b", cue_text):
             cue_kind = "paper"
         if cue_kind and len([x for x in sfx_cues if x[0] >= cursor and x[0] < cursor + 999]) < 3:
             sfx_cues.append((cursor + local_cursor, cue_kind))
