@@ -223,7 +223,8 @@ function graphicHTML(s,kind){
  if(kind==="diagram")return '<div class="graphic-frame">'+diagramHTML(s)+'</div>';
  if(kind==="game")return '<div class="graphic-frame">'+courtHTML(s)+'</div>';
  if(kind==="portrait")return '<div class="graphic-frame">'+(s.panel_note?'<div class="board"><div class="board-title">'+esc(s.panel_tag||"PROFILE")+'</div><div style="font-size:46px;line-height:1.1;font-weight:900;max-width:560px">'+esc(s.panel_title||s.panel_note)+'</div><div style="font-size:20px;color:#c3ad91;margin-top:25px">'+esc(s.source_label||"PROFILE / DOCUMENTED FACTS")+'</div></div>':"")+'</div>';
- return '<div class="graphic-frame"><div class="board"><div class="board-title">'+esc(s.panel_tag||"CASE FILE")+'</div><div style="font-size:54px;line-height:1.03;font-weight:900;margin-top:36px;max-width:720px">'+esc(s.panel_title||"THE MOMENT UNDER REVIEW").replace(/\n/g,"<br>")+'</div><div style="font-size:20px;letter-spacing:2px;color:#c5b49f;margin-top:28px">'+esc(s.panel_note||"SEQUENCE · CONTEXT · RECORD")+'</div><div class="stamp">'+esc(s.stamp||"CASE FILE")+'</div></div></div>';
+ return '<div class="graphic-frame"><div class="board"><div class="board-title">'+esc(s.panel_tag||"CASE FILE")+'</div><div style="font-size:54px;line-height:1.03;font-weight:900;margin-top:36px;max-width:720px">'+esc(s.panel_title||"THE MOMENT UNDER REVIEW").replace(/
+/g,"<br>")+'</div><div style="font-size:20px;letter-spacing:2px;color:#c5b49f;margin-top:28px">'+esc(s.panel_note||"SEQUENCE · CONTEXT · RECORD")+'</div><div class="stamp">'+esc(s.stamp||"CASE FILE")+'</div></div></div>';
 }
 function setImage(img,wrap,uri,defaultUri){
  const src=uri||defaultUri||"";
@@ -240,7 +241,9 @@ function showAt(ms){
  void stage.offsetWidth;
  $("eyebrow").textContent=cfg.eyebrow||"ALFAxNBA · FIELD NOTES";
  $("kicker").textContent=s.kicker||"THE STORY BEHIND THE MOMENT";
- const headlineText=s.visual||s.text||"";\n $("headline").textContent=headlineText;\n $("headline").style.fontSize=headlineText.length>34?"56px":headlineText.length>24?"64px":"72px";
+ const headlineText=s.visual||s.text||"";
+ $("headline").textContent=headlineText;
+ $("headline").style.fontSize=headlineText.length>34?"56px":headlineText.length>24?"64px":"72px";
  $("detail").textContent=s.detail||"";
  graphic.innerHTML=graphicHTML(s,kind);
  $("counter").textContent=String(index+1).padStart(2,"0")+" / "+String(segments.length).padStart(2,"0");
