@@ -31,8 +31,10 @@ def queries(text):
  clean=re.sub(r"^\[(HOOK|EVIDENCE|CONTEXT|TURNING POINT|ENDING)\]\s*","",text,flags=re.I)
  quoted=re.findall(r'["“](.{3,70}?)[”"]',clean)
  proper=re.findall(r"\b(?:[A-Z][a-z]+|NBA|NFL|NBA Finals|NCAA)(?:\s+(?:[A-Z][a-z]+|NBA|NFL)){0,2}\b",clean)
+ proper=[name for name in proper if name.lower() not in {"the","this","that","in","on","after","before","then","their","his","her","but","and","what","why","how","imagine"}]
+ names=[name+" basketball" for name in proper] if re.search(r"\b(?:nba|basketball|player|court|team)\b",clean,re.I) else proper
  words=[w for w in re.findall(r"[A-Za-z][A-Za-z0-9'-]{2,}",clean) if w.lower() not in STOP]
- phrases=quoted+proper+[" ".join(words[:7])]
+ phrases=quoted+names+proper+[" ".join(words[:7])]
  result=[]; seen=set()
  for q in phrases:
   q=re.sub(r"\s+"," ",q).strip()
