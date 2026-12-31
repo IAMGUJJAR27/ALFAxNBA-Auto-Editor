@@ -1,31 +1,46 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ALFAxNBA Studio</title>
 <style>
-:root{color-scheme:dark;font-family:Inter,system-ui,Arial;background:#0d0e10;color:#f4f0e8}*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 80% 0,#39291c 0,transparent 35%),#0d0e10}.wrap{max-width:760px;margin:auto;padding:28px 18px 60px}.brand{color:#d5a16b;letter-spacing:5px;font-size:12px;font-weight:800}.hero{font-size:clamp(34px,8vw,58px);font-weight:900;line-height:.98;margin:18px 0}.sub{color:#aaa197;line-height:1.5}.card{background:#18191c;border:1px solid #35312d;border-radius:18px;padding:18px;margin-top:18px}label{display:block;font-weight:700;margin-bottom:9px}textarea,input{width:100%;background:#101113;color:#f4f0e8;border:1px solid #45413b;border-radius:12px;padding:13px;font:inherit}textarea{min-height:220px;resize:vertical}.hint{font-size:12px;color:#9b9389;margin-top:8px}.drop{border:1px dashed #8b7157;border-radius:14px;padding:22px;text-align:center;background:#201c18}.btn{width:100%;border:0;border-radius:12px;background:#d5a16b;color:#17120d;font-weight:900;font-size:16px;padding:16px;margin-top:18px}.btn:disabled{opacity:.45}.status{white-space:pre-wrap;color:#d9c6ad;font-size:14px;margin-top:15px}.files{font-size:13px;color:#c8b9a7;margin-top:8px}.tag{display:inline-block;border:1px solid #5a4938;border-radius:30px;padding:5px 9px;color:#d5a16b;font-size:11px;margin:3px}
+:root{color-scheme:dark;font-family:Inter,system-ui,Arial;background:#0d0e10;color:#f4f0e8}*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 80% 0,#39291c 0,transparent 35%),#0d0e10}.wrap{max-width:760px;margin:auto;padding:28px 18px 60px}.brand{color:#d5a16b;letter-spacing:5px;font-size:12px;font-weight:800}.hero{font-size:clamp(34px,8vw,58px);font-weight:900;line-height:.98;margin:18px 0}.sub{color:#aaa197;line-height:1.5}.card{background:#18191c;border:1px solid #35312d;border-radius:18px;padding:18px;margin-top:18px}label{display:block;font-weight:700;margin-bottom:9px}textarea,input{width:100%;background:#101113;color:#f4f0e8;border:1px solid #45413b;border-radius:12px;padding:13px;font:inherit}textarea{min-height:190px;resize:vertical}.hint{font-size:12px;color:#9b9389;margin-top:8px}.drop{border:1px dashed #8b7157;border-radius:14px;padding:18px;text-align:center;background:#201c18}.btn{width:100%;border:0;border-radius:12px;background:#d5a16b;color:#17120d;font-weight:900;font-size:15px;padding:15px;margin-top:12px}.btn.secondary{background:#39332c;color:#f4e7d7}.btn:disabled{opacity:.45}.status{white-space:pre-wrap;color:#d9c6ad;font-size:14px;margin-top:15px}.files{font-size:13px;color:#c8b9a7;margin-top:8px}.tag{display:inline-block;border:1px solid #5a4938;border-radius:30px;padding:5px 9px;color:#d5a16b;font-size:11px;margin:3px}
 </style></head><body><main class="wrap">
-<div class="brand">ALFAxNBA · AUTO EDITOR</div><div class="hero">Your script.<br>Your visuals.<br><span style="color:#d5a16b">One final video.</span></div>
-<p class="sub">Upload your narration script and the visuals you have. The cloud renderer will assemble a vertical documentary with voiceover, animated scenes, captions and sound design.</p>
-<div class="card"><label for="endpoint">Upload server URL</label><input id="endpoint" placeholder="https://your-worker.workers.dev"><div class="hint">Paste your deployed Cloudflare Worker URL once; it is saved in this browser.</div></div><div class="card"><label for="title">Video title</label><input id="title" value="My NBA Documentary" maxlength="100"></div>
-<div class="card"><label for="script">Paste your complete script</label><textarea id="script" placeholder="Paste the narration here. Separate paragraphs with a blank line."></textarea><div class="hint">Each paragraph becomes a scene. Add [HOOK], [EVIDENCE], [CONTEXT] or [ENDING] at the start of a paragraph to guide its layout.</div></div>
-<div class="card"><label>Upload visuals and audio</label><div class="drop"><input id="assets" type="file" multiple accept="image/*,audio/*"><div class="hint">Images: JPG, PNG, WEBP. Audio: MP3, WAV. Use only assets you own or are licensed to use.</div></div><div id="files" class="files">No files selected.</div></div>
-<div class="card"><label>Output style</label><span class="tag">9:16 vertical</span><span class="tag">1080 × 1920</span><span class="tag">Documentary motion graphics</span><span class="tag">Auto captions</span><p class="hint">The engine adds layouts, movement, transitions and generated sound design. Supplied licensed music can be included as a bed.</p></div>
+<div class="brand">ALFAxNBA · AUTO EDITOR</div><div class="hero">Your story.<br>Your visuals.<br><span style="color:#d5a16b">A documentary cut.</span></div>
+<p class="sub">Upload your script and licensed visuals. For Claude Free direction, prepare a scene brief, ask Claude for an editing plan, then paste its JSON plan below. The renderer can also run without Claude's plan.</p>
+<div class="card"><label for="endpoint">Upload server URL</label><input id="endpoint" placeholder="https://your-worker.workers.dev"><div class="hint">Your deployed Cloudflare Worker URL. Saved on this device.</div></div>
+<div class="card"><label for="title">Video title</label><input id="title" value="My NBA Documentary" maxlength="100"></div>
+<div class="card"><label for="script">Narration script</label><textarea id="script" placeholder="Paste your full narration. Separate scene/paragraphs with a blank line."></textarea><div class="hint">Use [HOOK], [EVIDENCE], [CONTEXT], [TURNING POINT], [ENDING] at the start of paragraphs if useful.</div><button id="prepare" class="btn secondary" type="button">PREPARE CLAUDE EDITING BRIEF</button><div id="briefstatus" class="hint"></div></div>
+<div class="card"><label for="assets">Upload visuals and optional music</label><div class="drop"><input id="assets" type="file" multiple accept="image/jpeg,image/png,image/webp,audio/mpeg,audio/wav"></div><div class="hint">JPG / PNG / WEBP images and MP3 / WAV audio. Maximum 16 files, 3 MB each, 7 MB total. Use assets you own or are licensed to use.</div><div id="files" class="files">No files selected.</div></div>
+<div class="card"><label for="plan">Claude editing plan (JSON, optional)</label><textarea id="plan" placeholder='Paste Claude’s JSON response here. Leave empty to use the automatic editorial plan.' style="min-height:150px"></textarea><div class="hint">Claude Free is used manually. The editor validates this plan before rendering; it does not automate or scrape your Claude account.</div></div>
+<div class="card"><b>Output target</b><p><span class="tag">9:16 · 1080 × 1920</span><span class="tag">30 FPS</span><span class="tag">Kokoro narration</span><span class="tag">Animated documentary graphics</span><span class="tag">Captions</span></p><div class="hint">Rendering runs on GitHub Actions. Free account quotas and asset limits apply.</div></div>
 <button id="go" class="btn">CREATE MY VIDEO</button><div id="status" class="status"></div>
-</main>
-<script>
+</main><script>
 const $=id=>document.getElementById(id), assets=$('assets');
 assets.addEventListener('change',()=>{$('files').textContent=[...assets.files].map(f=>f.name+' · '+(f.size/1024/1024).toFixed(1)+' MB').join('\n')||'No files selected'});
+$('prepare').addEventListener('click',async()=>{
+ const script=$('script').value.trim();if(!script){$('briefstatus').textContent='Paste your script first.';return}
+ const paragraphs=script.split(/\n\s*\n/).map(x=>x.trim()).filter(Boolean);
+ const fileList=[...assets.files].map((f,i)=>({index:i+1,name:f.name,type:f.type,size_bytes:f.size}));
+ const prompt=`You are the documentary editor for ALFAxNBA. Create an editing plan for a 9:16, 1080x1920, 30fps, 45-60 second NBA documentary. Match a premium investigative sports documentary: cinematic editorial typography, realistic photographic cutouts, layered depth, restrained warm amber/charcoal palette, evidence-board graphics, court diagrams, timelines, subtle film grain, purposeful camera movement and sharp sound design. Avoid neon, robots, generic slideshows and unsupported factual claims. Only use uploaded assets listed below; do not invent images or sources. Return ONLY valid JSON with this schema: {"style":"cinematic-investigative","scenes":[{"type":"hero|evidence|context|close","kicker":"short uppercase label","visual":"short headline","detail":"short supporting line","panel_tag":"label","panel_title":"two short lines","panel_note":"short metadata line","stamp":"short stamp","image_index":1,"motion":"slow_push|pan_left|pan_right|hold","sfx":"impact|whoosh|paper|none"}]}. Exactly one scene per script paragraph, in order. image_index must be an uploaded image index or null. Keep all text concise and do not add facts.
+
+TITLE: ${$('title').value}
+SCRIPT PARAGRAPHS:${paragraphs.map((p,i)=>'\n'+(i+1)+'. '+p).join('')}
+UPLOADED ASSETS:${JSON.stringify(fileList)}`;
+ try{await navigator.clipboard.writeText(prompt);$('briefstatus').textContent='Editing brief copied. Open Claude Free, paste it, then copy Claude’s JSON response into the editing-plan box.'}
+ catch(e){$('briefstatus').textContent='Clipboard blocked. Brief displayed below; select and copy it.'}
+ $('briefstatus').innerHTML+='<textarea id="promptcopy" style="margin-top:10px;min-height:180px"></textarea>';
+ $('promptcopy').value=prompt;
+});
 $('go').addEventListener('click',async()=>{
- const script=$('script').value.trim(),title=$('title').value.trim();
+ const script=$('script').value.trim(),title=$('title').value.trim(),endpoint=$('endpoint').value.trim()||localStorage.getItem('ALFAXNBA_UPLOAD_ENDPOINT');
  if(!script){$('status').textContent='Add your script first.';return}
- const endpoint=$('endpoint').value.trim()||localStorage.getItem('ALFAXNBA_UPLOAD_ENDPOINT');
- if(!endpoint){$('status').textContent='Paste your Cloudflare Worker URL first.';return}\n localStorage.setItem('ALFAXNBA_UPLOAD_ENDPOINT',endpoint);
- const btn=$('go');btn.disabled=true;btn.textContent='UPLOADING…';$('status').textContent='Preparing your project…';
+ if(!endpoint){$('status').textContent='Paste your Cloudflare Worker URL first.';return}
+ localStorage.setItem('ALFAXNBA_UPLOAD_ENDPOINT',endpoint);
+ const btn=$('go');btn.disabled=true;btn.textContent='UPLOADING…';$('status').textContent='Preparing project and uploading assets…';
  try{
-  const fd=new FormData();fd.append('title',title);fd.append('script',script);
+  const fd=new FormData();fd.append('title',title);fd.append('script',script);fd.append('editing_plan',$('plan').value.trim());
   for(const f of assets.files)fd.append('assets',f,f.name);
   const res=await fetch(endpoint.replace(/\/$/,'')+'/submit',{method:'POST',body:fd});
   const data=await res.json();if(!res.ok)throw new Error(data.error||'Upload failed');
-  $('status').textContent='Project uploaded. Render queued!\nJob ID: '+data.job_id+'\nTrack your render in GitHub Actions. When complete, download the MP4 from the workflow artifact.';
+  $('status').textContent='Upload accepted. Render queued!\nJob ID: '+data.job_id+'\nOpen your repository → Actions → ALFAxNBA Documentary Build. Download the MP4 artifact when the run succeeds.';
  }catch(e){$('status').textContent='Could not submit: '+e.message}
  finally{btn.disabled=false;btn.textContent='CREATE MY VIDEO'}
 });
