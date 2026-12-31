@@ -5,7 +5,8 @@ import path from "node:path";
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const html = path.join(root, "render", "documentary.html");
 const kinds = ["hero","portrait","evidence","document","map","timeline","diagram","stats","quote","game","context","close"];
-const motions = ["slow_push","pan_left","pan_right","drift","zoom_out","tilt","parallax","reveal","hold"];\nconst segments = kinds.map((type, index) => ({\n  motion: motions[index % motions.length],
+const motions = ["slow_push","pan_left","pan_right","drift","zoom_out","tilt","parallax","reveal","hold"];
+const segments = kinds.map((type, index) => ({\n  motion: motions[index % motions.length],
   type,
   kicker: "AUTOMATED TEMPLATE TEST",
   visual: "TEST SCENE",
