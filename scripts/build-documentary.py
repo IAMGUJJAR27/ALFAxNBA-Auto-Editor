@@ -40,6 +40,8 @@ for index, segment in enumerate(segments, 1):
     durations.append(duration)
     captions.append((cursor, cursor + duration, text))
     cursor += duration
+    if index < len(segments):
+        cursor += 0.18
 
 if not audio_parts:
     raise RuntimeError("No narration audio was generated")
@@ -63,11 +65,11 @@ music = ROOT / assets.get("music_bed", "")
 config = {
     "eyebrow": story.get("eyebrow", "ALFAxNBA · DOCUMENTARY"),
     "segments": segments,
-    "durations": [max(3000, int(d * 1000)) for d in durations],
+    "durations": [max(3000, int((d + (0.18 if i < len(durations)-1 else 0)) * 1000)) for i, d in enumerate(durations)],
     "heroImage": hero.resolve().as_uri() if hero.is_file() else ""
 }
 # Keep visual timing proportional to each spoken paragraph, with a 3-second minimum.
-config["durations"] = [max(3000, int(d * 1000)) for d in durations]
+config["durations"] = [max(3000, int((d + (0.18 if i < len(durations)-1 else 0)) * 1000)) for i, d in enumerate(durations)]
 (OUT / "render-config.json").write_text(json.dumps(config, ensure_ascii=False), encoding="utf-8")
 print(f"Generated narration: {cursor:.2f}s, {len(captions)} caption segments")
 print("Optional hero image:", "found" if config["heroImage"] else "not supplied")
