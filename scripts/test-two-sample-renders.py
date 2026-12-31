@@ -122,7 +122,7 @@ def build(slug,script,index):
         sample_assets.update((bg,fg))
         scene["imageUri"]=bg.as_uri();scene["foregroundUri"]=fg.as_uri();scene["secondaryUri"]=""
         wav=out/f"voice-{j:02d}.wav"
-        run(["espeak-ng","-v","en-us+m3","-s","158","-w",str(wav),scene["text"]],env)
+        run(["espeak-ng","-v","en-us","-s","158","-w",str(wav),scene["text"]],env)
         with wave.open(str(wav),"rb") as w:
             frames=w.readframes(w.getnframes()); count=w.getnframes(); sr=w.getframerate()
         if sr!=rate: raise AssertionError(f"Unexpected eSpeak sample rate {sr}")
