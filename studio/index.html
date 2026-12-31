@@ -5,7 +5,7 @@
 </style></head><body><main class="wrap">
 <div class="brand">ALFAxNBA · AUTO EDITOR</div><div class="hero">Your script.<br>Your visuals.<br><span style="color:#d5a16b">One final video.</span></div>
 <p class="sub">Upload your narration script and the visuals you have. The cloud renderer will assemble a vertical documentary with voiceover, animated scenes, captions and sound design.</p>
-<div class="card"><label for="title">Video title</label><input id="title" value="My NBA Documentary" maxlength="100"></div>
+<div class="card"><label for="endpoint">Upload server URL</label><input id="endpoint" placeholder="https://your-worker.workers.dev"><div class="hint">Paste your deployed Cloudflare Worker URL once; it is saved in this browser.</div></div><div class="card"><label for="title">Video title</label><input id="title" value="My NBA Documentary" maxlength="100"></div>
 <div class="card"><label for="script">Paste your complete script</label><textarea id="script" placeholder="Paste the narration here. Separate paragraphs with a blank line."></textarea><div class="hint">Each paragraph becomes a scene. Add [HOOK], [EVIDENCE], [CONTEXT] or [ENDING] at the start of a paragraph to guide its layout.</div></div>
 <div class="card"><label>Upload visuals and audio</label><div class="drop"><input id="assets" type="file" multiple accept="image/*,audio/*"><div class="hint">Images: JPG, PNG, WEBP. Audio: MP3, WAV. Use only assets you own or are licensed to use.</div></div><div id="files" class="files">No files selected.</div></div>
 <div class="card"><label>Output style</label><span class="tag">9:16 vertical</span><span class="tag">1080 × 1920</span><span class="tag">Documentary motion graphics</span><span class="tag">Auto captions</span><p class="hint">The engine adds layouts, movement, transitions and generated sound design. Supplied licensed music can be included as a bed.</p></div>
@@ -17,8 +17,8 @@ assets.addEventListener('change',()=>{$('files').textContent=[...assets.files].m
 $('go').addEventListener('click',async()=>{
  const script=$('script').value.trim(),title=$('title').value.trim();
  if(!script){$('status').textContent='Add your script first.';return}
- const endpoint=localStorage.getItem('ALFAXNBA_UPLOAD_ENDPOINT');
- if(!endpoint){$('status').textContent='Setup required: deploy cloudflare/worker.js and paste its Worker URL into this browser once using the setup instructions in studio/README.md.';return}
+ const endpoint=$('endpoint').value.trim()||localStorage.getItem('ALFAXNBA_UPLOAD_ENDPOINT');
+ if(!endpoint){$('status').textContent='Paste your Cloudflare Worker URL first.';return}\n localStorage.setItem('ALFAXNBA_UPLOAD_ENDPOINT',endpoint);
  const btn=$('go');btn.disabled=true;btn.textContent='UPLOADING…';$('status').textContent='Preparing your project…';
  try{
   const fd=new FormData();fd.append('title',title);fd.append('script',script);
