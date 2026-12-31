@@ -2,6 +2,9 @@ name: ALFAxNBA Voice Smoke Test
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - feature/stage-1-smoke-render
 
 permissions:
   contents: read
