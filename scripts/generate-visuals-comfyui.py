@@ -100,7 +100,7 @@ def prompt_for(scene):
         "Do not depict a real named athlete, real match moment, official logo, readable text, statistic, quote, newspaper, or fake source."
     )
 
-max_scenes = max(1, int(os.environ.get("COMFYUI_MAX_SCENES", "2")))
+max_scenes = max(1, int(os.environ.get("COMFYUI_MAX_SCENES", "6")))
 generated_count = 0
 for index, scene in enumerate(story.get("segments", []), 1):
     forced = scene.get("generate_visual") is True
