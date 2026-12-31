@@ -59,11 +59,14 @@ jobs:
           images=[]; music=None
           for a in payload["assets"]:
               data=bytes(a["data"]); name=Path(a["name"]).name; suffix=Path(name).suffix.lower()
-              if suffix in [".jpg",".jpeg",".png",".webp"] and image is None:
-                  image=assets/("hero-source"+suffix); image.write_bytes(data)
+              if suffix in [".jpg",".jpeg",".png",".webp"]:
+                  image=assets/("scene-"+str(len(images)+1).zfill(2)+suffix)
+                  image.write_bytes(data); images.append(str(image.relative_to(Path.cwd())))
               elif suffix in [".mp3",".wav"] and music is None:
                   music=assets/("music-bed"+suffix); music.write_bytes(data)
-          for i,segment in enumerate(segments):\n              if images: segment["image"]=images[min(i,len(images)-1)]\n          story={"title":manifest["title"],"eyebrow":"ALFAxNBA · UPLOAD STUDIO","voice":"am_michael","segments":segments,"assets":{"hero_image":images[0] if images else "","music_bed":str(music.relative_to(Path.cwd())) if music else ""}}
+          for i,segment in enumerate(segments):
+              if images: segment["image"]=images[min(i,len(images)-1)]
+          story={"title":manifest["title"],"eyebrow":"ALFAxNBA · UPLOAD STUDIO","voice":"am_michael","segments":segments,"assets":{"hero_image":images[0] if images else "","music_bed":str(music.relative_to(Path.cwd())) if music else ""}}
           (root/"story.json").write_text(json.dumps(story,ensure_ascii=False,indent=2))
           print("Loaded upload:",manifest["title"],"scenes:",len(segments),"assets:",len(payload["assets"]))
           PY
