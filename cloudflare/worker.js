@@ -6,9 +6,11 @@ export default {
   if(req.method==="OPTIONS")return new Response(null,{headers:cors});
   if(url.pathname==="/submit"&&req.method==="POST"){
    try{
-    const form=await req.formData(),script=String(form.get("script")||"").trim(),title=String(form.get("title")||"NBA Documentary").slice(0,100);
+    const form=await req.formData(),script=String(form.get("script")||"").trim(),title=String(form.get("title")||"NBA Documentary").slice(0,100),editingPlan=String(form.get("editing_plan")||"").trim();
+    if(editingPlan){let p;try{p=JSON.parse(editingPlan)}catch{return json({error:"Editing plan must be valid JSON"},400)}if(!p||!Array.isArray(p.scenes)||p.scenes.length>30)return json({error:"Editing plan needs a scenes array (maximum 30)"},400)}
     if(!script)return json({error:"Script is required"},400);
-    const id=crypto.randomUUID(),prefix="jobs/"+id+"/",assetRows=[];\n    let totalBytes=0;
+    const id=crypto.randomUUID(),prefix="jobs/"+id+"/",assetRows=[];
+    let totalBytes=0;
     const files=form.getAll("assets").filter(x=>x&&typeof x.arrayBuffer==="function");
     if(files.length>16)return json({error:"Maximum 16 assets per project"},400);
     for(let i=0;i<files.length;i++){
@@ -18,7 +20,7 @@ export default {
      await env.JOBS.put(key,file.stream(),{httpMetadata:{contentType:file.type||"application/octet-stream"}});
      assetRows.push({key,name,type:file.type,size:file.size});
     }
-    await env.JOBS.put(prefix+"manifest.json",JSON.stringify({id,title,script,assets:assetRows,created_at:new Date().toISOString()}),{httpMetadata:{contentType:"application/json"}});
+    await env.JOBS.put(prefix+"manifest.json",JSON.stringify({id,title,script,editing_plan:editingPlan,assets:assetRows,created_at:new Date().toISOString()}),{httpMetadata:{contentType:"application/json"}});
     const dispatch=await fetch("https://api.github.com/repos/"+env.GITHUB_REPO+"/actions/workflows/"+env.GITHUB_WORKFLOW+"/dispatches",{method:"POST",headers:{"Authorization":"Bearer "+env.GITHUB_TOKEN,"Accept":"application/vnd.github+json","X-GitHub-Api-Version":"2022-11-28","Content-Type":"application/json","User-Agent":"ALFAxNBA-Upload-Studio"},body:JSON.stringify({ref:"feature/stage-1-smoke-render",inputs:{job_id:id}})});
     if(!dispatch.ok){const detail=await dispatch.text();return json({error:"GitHub dispatch failed: "+detail.slice(0,400)},502)}
     return json({ok:true,job_id:id,assets:assetRows.length});
