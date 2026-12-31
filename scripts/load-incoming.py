@@ -35,6 +35,23 @@ if planned and len(planned) != len(paragraphs):
     raise SystemExit(f"Editing plan has {len(planned)} scenes but script has {len(paragraphs)} paragraphs. Keep exactly one scene per paragraph.")
 
 marker_types = {"HOOK": "hero", "EVIDENCE": "evidence", "CONTEXT": "context", "TURNING POINT": "evidence", "ENDING": "close"}
+
+def infer_scene_type(text, fallback):
+    """Choose a graphic layout from explicit narrative cues without adding facts."""
+    lower = text.lower()
+    if re.search(r'["“][^"”]{8,}["”]', text):
+        return "quote"
+    if re.search(r"\b(?:19|20)\d{2}\b|\b(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|sep(?:tember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\s+\d{1,2}\b", lower):
+        return "timeline"
+    if re.search(r"\b(?:score|scored|record|average|percent|percentage|points|rebounds|assists|steals|blocks|salary|contract|million|billion|statistic|stats)\b", lower):
+        return "stats"
+    if re.search(r"\b(?:possession|shot clock|three.point|three pointer|defense|offense|pick.and.roll|court|playbook|basketball play)\b", lower):
+        return "game"
+    if re.search(r"\b(?:court filing|official report|memo|document|letter|investigation|evidence|lawsuit|complaint|transcript|recorded call)\b", lower):
+        return "document" if re.search(r"\b(?:memo|document|letter|filing|transcript)\b", lower) else "evidence"
+    if re.search(r"\b(?:connected|connection|relationship|network|influenced|influence|through intermediaries|linked to)\b", lower):
+        return "diagram"
+    return fallback
 clean, markers = [], []
 for paragraph in paragraphs:
     match = re.match(r"^\[(HOOK|EVIDENCE|CONTEXT|TURNING POINT|ENDING)\]\s*", paragraph, re.I)
@@ -67,10 +84,10 @@ segments = []
 for i, paragraph in enumerate(clean):
     scene = planned[i] if planned else {}
     fallback = markers[i] or ("hero" if i == 0 else ("close" if i == len(clean)-1 else ("evidence" if i % 2 else "context")))
-    kind = scene.get("type", fallback)
+    kind = scene.get("type") or infer_scene_type(paragraph, fallback)
     if kind not in ["hero", "evidence", "context", "close", "portrait", "document", "map", "timeline", "diagram", "stats", "quote", "game"]:
         kind = fallback
-    row = {"type": kind, "text": paragraph, "visual": str(scene.get("visual") or paragraph[:58].upper()), "detail": str(scene.get("detail") or "ALFAxNBA · DOCUMENTARY")}
+    motion_presets = ["slow_push", "pan_left", "drift", "zoom_out", "parallax", "reveal", "tilt", "pan_right"]\n    row = {"type": kind, "motion": str(scene.get("motion") or motion_presets[i % len(motion_presets)]), "text": paragraph, "visual": str(scene.get("visual") or paragraph[:58].upper()), "detail": str(scene.get("detail") or "ALFAxNBA · DOCUMENTARY")}
     for key in ["kicker", "panel_tag", "panel_title", "panel_note", "stamp", "motion", "sfx", "source_label", "document_date", "document_title", "quote", "attribution", "map_label", "metric_label", "visual_prompt"]:
         if scene.get(key) is not None:
             row[key] = str(scene[key])
