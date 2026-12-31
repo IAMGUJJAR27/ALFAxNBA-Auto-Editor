@@ -2,9 +2,9 @@ from pathlib import Path
 import json, os, re, shutil
 
 ROOT = Path(__file__).resolve().parents[1]
-INCOMING = ROOT / "incoming"
+INCOMING = Path(os.environ.get("ALFAXNBA_INCOMING_DIR", ROOT / "incoming")).resolve()
 ASSETS = INCOMING / "assets"
-PROJECT = ROOT / "projects" / "nba"
+PROJECT = Path(os.environ.get("ALFAXNBA_PROJECT_DIR", ROOT / "projects" / "nba")).resolve()
 DEST = PROJECT / "assets" / "uploaded"
 PROJECT.mkdir(parents=True, exist_ok=True)
 DEST.mkdir(parents=True, exist_ok=True)
