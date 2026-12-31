@@ -44,7 +44,7 @@ for paragraph in paragraphs:
 if ASSETS.exists():
     shutil.rmtree(DEST)
 DEST.mkdir(parents=True, exist_ok=True)
-images, music = [], ""
+images, auto_images, music = [], {}, ""
 for file in sorted(ASSETS.iterdir()) if ASSETS.exists() else []:
     if not file.is_file():
         continue
@@ -55,7 +55,11 @@ for file in sorted(ASSETS.iterdir()) if ASSETS.exists() else []:
     shutil.copy2(file, target)
     rel = str(target.relative_to(ROOT))
     if suffix in [".jpg", ".jpeg", ".png", ".webp"]:
-        images.append(rel)
+        auto_match = re.match("auto_visual_scene_(\\d+)", file.stem)
+        if auto_match:
+            auto_images[int(auto_match.group(1))] = rel
+        else:
+            images.append(rel)
     elif not music:
         music = rel
 
@@ -71,7 +75,7 @@ for i, paragraph in enumerate(clean):
         if scene.get(key) is not None:
             row[key] = str(scene[key])
     # Prefer an explicitly selected image, then the matching discovered visual.
-    auto_match = next((p for p in images if Path(p).stem.startswith("auto_visual_scene_%03d" % (i + 1))), None)
+    auto_match = auto_images.get(i + 1)
     idx = scene.get("image_index")
     if isinstance(idx, int) and 1 <= idx <= len(images):
         row["image"] = images[idx - 1]
@@ -89,7 +93,7 @@ story = {
     "eyebrow": "ALFAxNBA · DOCUMENTARY",
     "voice": "am_michael",
     "segments": segments,
-    "assets": {"hero_image": images[0] if images else "", "music_bed": music}
+    "assets": {"hero_image": images[0] if images else (auto_images.get(1) or ""), "music_bed": music}
 }
 (PROJECT / "story.json").write_text(json.dumps(story, ensure_ascii=False, indent=2), encoding="utf-8")
-print(f"Loaded project: {title} | scenes: {len(segments)} | images: {len(images)} | music: {'yes' if music else 'no'}")
+print(f"Loaded project: {title} | scenes: {len(segments)} | uploaded images: {len(images)} | discovered visuals: {len(auto_images)} | music: {'yes' if music else 'no'}")
