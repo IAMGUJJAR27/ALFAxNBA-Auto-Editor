@@ -5,7 +5,7 @@ Paste one narration script into **Actions → ALFAxNBA Documentary Build → Run
 ## Automatic pipeline
 
 1. **Script director:** splits the narration into scenes and selects documentary layouts, camera motion, graphic direction, sound cues and delivery style.
-2. **Visual research:** searches Wikimedia Commons for each scene and downloads candidate assets only when licence metadata is permissive. It records source pages, credits and confidence. Unmatched scenes use designed editorial graphics rather than an unrelated repeated photo.
+2. **Story research:** searches Wikipedia for per-scene research leads and short extracts; these are not automatic fact approvals. **Visual research:** searches Wikimedia Commons for each scene and downloads candidate assets only when licence metadata is permissive. It records source pages, credits and confidence. Unmatched scenes use designed editorial graphics rather than an unrelated repeated photo.
 3. **Narration direction:** Kokoro generates the American-English voiceover. Scene-level pacing varies by narrative intent, and punctuation plus director-selected pauses create breathing room, suspense and payoff beats.
 4. **Synchronized edit:** each scene duration is derived from its spoken narration segment. Its image, graphics, motion and sound cue run on that scene's timeline.
 5. **Render:** Playwright/Chromium and FFmpeg produce a 1080×1920, 30fps MP4 with phrase captions, original procedural sound effects and music ducking.
