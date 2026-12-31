@@ -5,7 +5,7 @@ import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const out = path.join(root, "output");
+const out = path.resolve(process.env.ALFAXNBA_OUTPUT_DIR || path.join(root, "output"));
 await mkdir(out, { recursive: true });
 const cfg = JSON.parse(await readFile(path.join(out, "render-config.json"), "utf8"));
 const durationMs = cfg.durations.reduce((a,b)=>a+b,0);
