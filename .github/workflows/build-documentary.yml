@@ -35,6 +35,11 @@ jobs:
           python -m pip install --upgrade pip
           pip install torch==2.6.0+cpu --index-url https://download.pytorch.org/whl/cpu
           pip install -r requirements-voice.txt numpy
+      - name: Optional AI visual generation with self-hosted ComfyUI
+        env:
+          COMFYUI_URL: ${{ secrets.COMFYUI_URL }}
+          COMFYUI_API_KEY: ${{ secrets.COMFYUI_API_KEY }}
+        run: python scripts/generate-visuals-comfyui.py
       - name: Install visual preparation tools
         run: pip install -r requirements-visual.txt
       - name: Prepare transparent foreground cutouts
