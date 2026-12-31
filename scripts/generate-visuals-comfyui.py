@@ -82,8 +82,13 @@ def prompt_for(scene):
         "Do not depict a real named athlete, real match moment, official logo, readable text, statistic, quote, newspaper, or fake source."
     )
 
+max_scenes = max(1, int(os.environ.get("COMFYUI_MAX_SCENES", "2")))
+generated_count = 0
 for index, scene in enumerate(story.get("segments", []), 1):
     forced = scene.get("generate_visual") is True
+    if generated_count >= max_scenes:
+        print(f"[INFO] ComfyUI generation cap reached ({max_scenes}); remaining scenes use discovered or uploaded visuals.")
+        break
     target = ASSETS / f"auto_visual_scene_{index:03d}.png"
     if target.is_file() and forced:
         scene["image"] = str(target.relative_to(ROOT))
@@ -119,6 +124,7 @@ for index, scene in enumerate(story.get("segments", []), 1):
             raise RuntimeError("Completed ComfyUI prompt did not return an image output.")
         download_image(images[0], target)
         scene["image"] = str(target.relative_to(ROOT))
+        generated_count += 1
         print(f"[OK] Generated illustrative scene {index}: {target.name}")
     except (HTTPError, URLError, TimeoutError, RuntimeError, ValueError) as exc:
         print(f"[WARN] ComfyUI scene {index} skipped: {exc}")
