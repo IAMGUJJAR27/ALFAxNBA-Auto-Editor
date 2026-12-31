@@ -1,0 +1,15 @@
+{
+  "title": "The Call That Changed the Game",
+  "eyebrow": "ALFAxNBA · CASE FILE 001",
+  "voice": "am_michael",
+  "segments": [
+    {"text":"One call can change the story of an entire game.","visual":"THE CALL","detail":"A moment. A whistle. A controversy."},
+    {"text":"In the NBA, every decision is examined from every angle.","visual":"UNDER THE MICROSCOPE","detail":"Pressure follows every possession."},
+    {"text":"The replay, the reaction, and the record all matter.","visual":"THE EVIDENCE","detail":"Separate what is known from what is alleged."},
+    {"text":"Because the details are what turn a moment into history.","visual":"THE FULL STORY","detail":"ALFAxNBA · DOCUMENTED."}
+  ],
+  "assets": {
+    "hero_image": "assets/hero.png",
+    "music_bed": "assets/music-bed.mp3"
+  }
+}
