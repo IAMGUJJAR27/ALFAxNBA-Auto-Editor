@@ -4,7 +4,6 @@ from pathlib import Path
 import json
 import re
 import subprocess
-import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "output"
@@ -52,9 +51,9 @@ record("file_size", VIDEO.stat().st_size > 100000, f"{VIDEO.stat().st_size} byte
 
 if audio:
     vol = run(["ffmpeg", "-hide_banner", "-i", str(VIDEO), "-af", "volumedetect", "-f", "null", "-"])
-    match = re.search(r"mean_volume:\\s*(-?inf|-?[0-9.]+) dB", vol.stderr)
+    match = re.search(r"mean_volume:\s*(-?inf|-?[0-9.]+) dB", vol.stderr)
     mean = match.group(1) if match else "unknown"
-    audible = mean != "-inf" and mean != "unknown" and float(mean) > -55 if mean not in ("-inf", "unknown") else False
+    audible = mean not in ("-inf", "unknown") and float(mean) > -55
     record("audio_not_silent", audible, f"mean volume {mean} dB")
 else:
     record("audio_not_silent", False, "No audio stream to inspect.")
@@ -64,7 +63,7 @@ srt = OUT / "captions.srt"
 caption_count = 0
 if srt.is_file():
     raw = srt.read_text(encoding="utf-8", errors="replace").strip()
-    blocks = [b for b in re.split(r"\\n\\s*\\n", raw) if b.strip()]
+    blocks = [b for b in re.split(r"\n\s*\n", raw) if b.strip()]
     last_end = 0.0
     valid = bool(blocks)
     for block in blocks:
@@ -73,7 +72,7 @@ if srt.is_file():
             valid = False
             continue
         def seconds(value):
-            m = re.match(r"(\\d+):(\\d{2}):(\\d{2}),(\\d{3})", value.strip())
+            m = re.match(r"(\d+):(\d{2}):(\d{2}),(\d{3})", value.strip())
             if not m:
                 raise ValueError(value)
             h, mm, ss, ms = map(int, m.groups())
@@ -107,7 +106,6 @@ if black_spans:
 else:
     print("[PASS] black_frames: no long full-black spans detected")
 
-# Source credits and visual research report are mandatory outputs; low-confidence matches remain manual-review items.
 for filename in ["narration.wav", "captions.srt", "sound-effects.wav", "render-config.json", "visual-credits.json", "visual-research-report.json"]:
     p = OUT / filename
     record("output_" + filename.replace(".", "_"), p.is_file() and p.stat().st_size > 0, f"{p.stat().st_size if p.exists() else 0} bytes")
