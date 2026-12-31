@@ -14,7 +14,8 @@ export default {
     const files=form.getAll("assets").filter(x=>x&&typeof x.arrayBuffer==="function");
     if(files.length>16)return json({error:"Maximum 16 assets per project"},400);
     for(let i=0;i<files.length;i++){
-     const file=files[i],name=(file.name||("asset-"+i)).replace(/[^a-zA-Z0-9._-]/g,"_");\n     totalBytes+=file.size;if(totalBytes>7*1024*1024)return json({error:"Total assets must stay under 7 MB"},413);
+     const file=files[i],name=(file.name||("asset-"+i)).replace(/[^a-zA-Z0-9._-]/g,"_");
+     totalBytes+=file.size;if(totalBytes>7*1024*1024)return json({error:"Total assets must stay under 7 MB"},413);
      if(file.size>3*1024*1024) return json({error:"Each asset must be under 3 MB for this first upload build: "+name},413);
      const key=prefix+"assets/"+String(i).padStart(2,"0")+"-"+name;
      await env.JOBS.put(key,file.stream(),{httpMetadata:{contentType:file.type||"application/octet-stream"}});
