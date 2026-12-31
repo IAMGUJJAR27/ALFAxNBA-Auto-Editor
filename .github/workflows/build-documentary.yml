@@ -52,16 +52,27 @@ jobs:
           manifest=payload["manifest"]
           paragraphs=[p.strip() for p in manifest["script"].split("\n\n") if p.strip()]
           if not paragraphs: raise SystemExit("Uploaded script is empty")
+          plan_text=manifest.get("editing_plan") or ""
+          plan=json.loads(plan_text) if plan_text else {}
+          planned=plan.get("scenes",[]) if isinstance(plan,dict) else []
+          if planned and len(planned)!=len(paragraphs):
+              raise SystemExit(f"Claude plan has {len(planned)} scenes but script has {len(paragraphs)} paragraphs. Make one scene per paragraph.")
           segments=[]
           for i,p in enumerate(paragraphs):
-              kind="hero" if i==0 else ("close" if i==len(paragraphs)-1 else "evidence" if i%2 else "context")
-              segments.append({"type":kind,"text":p,"visual":p[:58].upper(),"detail":"ALFAxNBA · DOCUMENTARY"})
-          images=[]; music=None
+              default_kind="hero" if i==0 else ("close" if i==len(paragraphs)-1 else "evidence" if i%2 else "context")
+              scene=planned[i] if planned else {}
+              kind=scene.get("type",default_kind)
+              if kind not in ["hero","evidence","context","close"]: kind=default_kind
+              row={"type":kind,"text":p,"visual":str(scene.get("visual") or p[:58].upper()),"detail":str(scene.get("detail") or "ALFAxNBA · DOCUMENTARY")}
+              for key in ["kicker","panel_tag","panel_title","panel_note","stamp","motion","sfx"]:
+                  if scene.get(key) is not None: row[key]=str(scene[key])
+              segments.append(row)
+          images=[]; music=None; image_names=[]
           for a in payload["assets"]:
               data=bytes(a["data"]); name=Path(a["name"]).name; suffix=Path(name).suffix.lower()
               if suffix in [".jpg",".jpeg",".png",".webp"]:
                   image=assets/("scene-"+str(len(images)+1).zfill(2)+suffix)
-                  image.write_bytes(data); images.append(str(image.relative_to(Path.cwd())))
+                  image.write_bytes(data); images.append(str(image.relative_to(Path.cwd()))); image_names.append(name)
               elif suffix in [".mp3",".wav"] and music is None:
                   music=assets/("music-bed"+suffix); music.write_bytes(data)
           for i,segment in enumerate(segments):
