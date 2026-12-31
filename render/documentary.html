@@ -52,7 +52,8 @@ const total=durations.reduce((a,b)=>a+b,0);
 function showAt(ms){
  let start=0,index=segments.length-1;
  for(let i=0;i<durations.length;i++){if(ms<start+durations[i]){index=i;break}start+=durations[i]}
- const s=segments[index]||{},kind=s.type||(['hero','evidence','context','close'][index%4]);\n if(s.imageUri&&photo.src!==s.imageUri){photo.src=s.imageUri;document.getElementById('photo-wrap').style.display='block'}
+ const s=segments[index]||{},kind=s.type||(['hero','evidence','context','close'][index%4]);
+ if(s.imageUri&&photo.src!==s.imageUri){photo.src=s.imageUri;document.getElementById('photo-wrap').style.display='block'}
  stage.className='scene-'+kind;void stage.offsetWidth;
  document.getElementById('kicker').textContent=s.kicker||'THE STORY BEHIND THE MOMENT';
  document.getElementById('headline').textContent=s.visual||s.text||'';
