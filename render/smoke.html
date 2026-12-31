@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ALFAxNBA Smoke Render</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#111}
+body{font-family:Arial,Helvetica,sans-serif;color:#f4f0e8}
+.frame{position:relative;width:1080px;height:1920px;overflow:hidden;background:
+ radial-gradient(ellipse at 70% 30%,rgba(120,82,48,.24),transparent 38%),
+ linear-gradient(145deg,#24211d 0%,#111 55%,#1d1a17 100%)}
+.grain{position:absolute;inset:0;opacity:.12;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.35'/%3E%3C/svg%3E")}
+.rule{position:absolute;left:90px;top:250px;width:8px;height:0;background:#c58b53;animation:grow 1s ease-out forwards}
+.kicker{position:absolute;left:130px;top:240px;color:#c99a69;font-size:30px;letter-spacing:8px;text-transform:uppercase;opacity:0;animation:fade .5s .3s forwards}
+.headline{position:absolute;left:125px;top:420px;width:830px;font-size:104px;line-height:.98;font-weight:900;letter-spacing:-4px;opacity:0;transform:translateY(45px);animation:rise .8s .6s cubic-bezier(.2,.8,.2,1) forwards}
+.sub{position:absolute;left:132px;top:790px;width:760px;color:#c9c0b4;font-size:36px;line-height:1.35;opacity:0;animation:fade .7s 1.4s forwards}
+.stamp{position:absolute;left:130px;bottom:220px;border:2px solid #9b7755;padding:18px 24px;color:#c99a69;font-size:25px;letter-spacing:5px;transform:rotate(-4deg);opacity:0;animation:fade .5s 2s forwards}
+@keyframes grow{to{height:520px}}@keyframes fade{to{opacity:1}}@keyframes rise{to{opacity:1;transform:translateY(0)}}
+</style>
+</head>
+<body>
+<main class="frame" aria-label="Three second documentary motion graphics smoke test">
+<div class="grain"></div><div class="rule"></div>
+<div class="kicker">ALFAxNBA · FIELD NOTES</div>
+<div class="headline">THE CALL<br>THAT CHANGED<br>THE GAME.</div>
+<div class="sub">A cinematic motion-graphics pipeline test — typography, timing, texture and vertical composition.</div>
+<div class="stamp">SMOKE TEST / 001</div>
+</main>
+</body>
+</html>
