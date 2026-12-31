@@ -4,24 +4,48 @@
   "voice": "am_michael",
   "segments": [
     {
+      "type": "hero",
+      "kicker": "EVERY GAME HAS A TURNING POINT",
       "text": "An NBA game can turn on a single whistle. In the moment, players react, the crowd erupts, and the result feels immediate. But the story is rarely that simple.",
       "visual": "ONE WHISTLE",
-      "detail": "A moment can change the conversation."
+      "detail": "A moment can change the conversation.",
+      "panel_tag": "THE MOMENT / 001",
+      "panel_title": "ONE CALL.\\nA THOUSAND QUESTIONS.",
+      "panel_note": "REACTION · REPLAY · CONTEXT",
+      "stamp": "THE MOMENT"
     },
     {
+      "type": "evidence",
+      "kicker": "BEFORE THE HOT TAKES, CHECK THE TAPE",
       "text": "To understand a controversial call, start with the evidence. What happened on the floor? What did the officials signal? What do the available replays actually show? Separate visible facts from opinions.",
       "visual": "CHECK THE EVIDENCE",
-      "detail": "What can we actually verify?"
+      "detail": "What can we actually verify?",
+      "panel_tag": "EVIDENCE BOARD / 002",
+      "panel_title": "WHAT DOES THE\\nFOOTAGE SHOW?",
+      "panel_note": "ON-COURT ACTION · OFFICIAL SIGNAL · REPLAY",
+      "stamp": "VERIFY"
     },
     {
+      "type": "context",
+      "kicker": "A CLIP IS NOT THE WHOLE STORY",
       "text": "Then look at the context. The score, the situation, and the rule being applied all matter. A short clip can leave out the detail that changes how a moment should be understood.",
       "visual": "CONTEXT MATTERS",
-      "detail": "The full sequence tells a fuller story."
+      "detail": "The full sequence tells a fuller story.",
+      "panel_tag": "CONTEXT MAP / 003",
+      "panel_title": "ZOOM OUT.\\nREAD THE GAME.",
+      "panel_note": "SCORE · GAME SITUATION · RULE",
+      "stamp": "CONTEXT"
     },
     {
+      "type": "close",
+      "kicker": "THE RECORD MATTERS MORE THAN THE RUMOUR",
       "text": "That is why this case file follows the sequence, checks the record, and labels what remains uncertain. No invented quotes. No unsupported accusations. Just the evidence behind the moment, and why people still debate it.",
       "visual": "FOLLOW THE RECORD",
-      "detail": "ALFAxNBA · DOCUMENTED, NOT SPECULATED."
+      "detail": "ALFAxNBA · Documented, not speculated.",
+      "panel_tag": "FINAL VERDICT / 004",
+      "panel_title": "FACTS FIRST.\\nOPINIONS SECOND.",
+      "panel_note": "SOURCES · UNCERTAINTY · CONCLUSION",
+      "stamp": "CASE CLOSED"
     }
   ],
   "assets": {
