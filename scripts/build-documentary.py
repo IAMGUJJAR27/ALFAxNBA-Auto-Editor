@@ -88,7 +88,7 @@ if not segments:
 pipeline = KPipeline(lang_code=story.get("language", "a"))
 voice = story.get("voice", "am_michael")
 speed = float(story.get("voice_speed", 1.0))
-audio_parts, durations, captions, scene_starts = [], [], [], []
+audio_parts, durations, captions, scene_starts, scene_pauses = [], [], [], [], []
 cursor = 0.0
 
 for index, segment in enumerate(segments, 1):
@@ -97,7 +97,9 @@ for index, segment in enumerate(segments, 1):
         raise SystemExit(f"Scene {index} has no narration text.")
     chunks, local_captions = [], []
     local_cursor = 0.0
-    for graphemes, phonemes, audio in pipeline(text, voice=voice, speed=speed):
+    delivery_speed = max(0.85, min(1.15, float(segment.get("voice_speed", speed))))
+    generated = list(pipeline(text, voice=voice, speed=delivery_speed))
+    for chunk_index, (graphemes, phonemes, audio) in enumerate(generated):
         chunk = np.asarray(audio, dtype=np.float32).reshape(-1)
         if not len(chunk):
             continue
@@ -106,24 +108,33 @@ for index, segment in enumerate(segments, 1):
         chunk_duration = len(chunk) / SAMPLE_RATE
         add_phrase_captions(local_captions, local_cursor, chunk_duration, chunk_text)
         local_cursor += chunk_duration
+        # Sentence punctuation guides TTS rhythm; these are real silent gaps in narration.
+        if chunk_index < len(generated) - 1:
+            end = chunk_text.rstrip()[-1:] if chunk_text.rstrip() else ""
+            gap = 0.28 if end in ".?!" else 0.14 if end in ",;:" else 0.07
+            chunks.append(np.zeros(int(SAMPLE_RATE * gap), dtype=np.float32))
+            local_cursor += gap
     if not chunks:
         raise RuntimeError(f"Kokoro returned no audio for scene {index}")
     scene_audio = np.concatenate(chunks)
     duration = len(scene_audio) / SAMPLE_RATE
+    try:
+        pause_after = max(0.08, min(1.5, float(segment.get("pause_after", 0.2))))
+    except (TypeError, ValueError):
+        pause_after = 0.2
     # Clamp any caption timing drift to the actual spoken scene duration.
     for start, end, phrase in local_captions:
         captions.append((cursor + min(start, duration), cursor + min(end, duration), phrase))
     audio_parts.append(scene_audio)
-    durations.append(duration)
+    durations.append(duration + pause_after)
+    scene_pauses.append(pause_after)
     scene_starts.append(cursor)
-    cursor += duration + (0.18 if index < len(segments) else 0.0)
+    cursor += duration + pause_after
 
-silence = np.zeros(int(SAMPLE_RATE * 0.18), dtype=np.float32)
 joined = []
-for i, part in enumerate(audio_parts):
+for part, pause in zip(audio_parts, scene_pauses):
     joined.append(part)
-    if i < len(audio_parts) - 1:
-        joined.append(silence)
+    joined.append(np.zeros(int(SAMPLE_RATE * pause), dtype=np.float32))
 narration = np.concatenate(joined)
 sf.write(OUT / "narration.wav", narration, SAMPLE_RATE)
 
@@ -168,7 +179,7 @@ config = {
     "title": story.get("title", "ALFAxNBA Documentary"),
     "eyebrow": story.get("eyebrow", "ALFAxNBA · DOCUMENTARY"),
     "segments": config_segments,
-    "durations": [max(500, int((d + (0.18 if i < len(durations)-1 else 0)) * 1000)) for i, d in enumerate(durations)],
+    "durations": [max(500, int(d * 1000)) for d in durations],
     "heroImage": asset_uri(assets.get("hero_image")),
     "musicBed": str(music) if music and music.is_file() else "",
     "format": {"width": 1080, "height": 1920, "fps": 30}
