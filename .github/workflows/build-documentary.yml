@@ -46,8 +46,13 @@ jobs:
           COMFYUI_URL: ${{ secrets.COMFYUI_URL }}
           COMFYUI_API_KEY: ${{ secrets.COMFYUI_API_KEY }}
         run: python scripts/generate-visuals-comfyui.py
-      - name: Install visual preparation tools
-        run: pip install -r requirements-visual.txt
+      - name: Install visual preparation tools only when cutouts are requested
+        run: |
+          if python -c "import json; s=json.load(open('projects/nba/story.json')); raise SystemExit(0 if any(x.get('foreground_image') for x in s.get('segments', [])) else 1)"; then
+            pip install -r requirements-visual.txt
+          else
+            echo "No cutouts selected; skipping rembg/Pillow installation."
+          fi
       - name: Prepare transparent foreground cutouts
         run: python scripts/prepare-assets.py
       - name: Install Playwright Chromium
