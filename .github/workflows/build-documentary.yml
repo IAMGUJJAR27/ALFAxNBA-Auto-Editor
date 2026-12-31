@@ -59,6 +59,8 @@ jobs:
         run: |
           npm install
           npx playwright install --with-deps chromium
+      - name: Browser-test all cinematic scene templates
+        run: node scripts/test-renderer.mjs
       - name: Generate narration, phrase captions and sound design
         run: python scripts/build-documentary.py
       - name: Capture scenes and assemble MP4
