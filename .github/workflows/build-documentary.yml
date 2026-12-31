@@ -2,11 +2,15 @@ name: ALFAxNBA Documentary Build
 
 on:
   workflow_dispatch:
+    inputs:
+      job_id:
+        description: "Upload Studio job ID (leave blank for repository demo story)"
+        required: false
+        type: string
   push:
     paths:
       - 'projects/nba/story.json'
-      - 'projects/nba/assets/player-source.png'
-      - 'projects/nba/assets/music-bed.mp3'
+      - 'projects/nba/assets/**'
       - 'render/documentary.html'
       - 'scripts/build-documentary.py'
       - 'scripts/capture-documentary.mjs'
@@ -29,6 +33,40 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
+      - name: Download uploaded project assets
+        if: ${{ inputs.job_id != '' }}
+        env:
+          JOB_ID: ${{ inputs.job_id }}
+          UPLOAD_GATE_TOKEN: ${{ secrets.UPLOAD_GATE_TOKEN }}
+          WORKER_BASE_URL: ${{ vars.UPLOAD_WORKER_URL }}
+        run: |
+          test -n "$UPLOAD_GATE_TOKEN" || (echo "Missing UPLOAD_GATE_TOKEN secret" && exit 1)
+          test -n "$WORKER_BASE_URL" || (echo "Missing UPLOAD_WORKER_URL repository variable" && exit 1)
+          python - <<'PY'
+          import json, os, urllib.request
+          from pathlib import Path
+          url=os.environ["WORKER_BASE_URL"].rstrip("/")+"/job/"+os.environ["JOB_ID"]
+          req=urllib.request.Request(url,headers={"Authorization":"Bearer "+os.environ["UPLOAD_GATE_TOKEN"]})
+          with urllib.request.urlopen(req,timeout=120) as r: payload=json.load(r)
+          root=Path("projects/nba"); assets=root/"assets"; assets.mkdir(parents=True,exist_ok=True)
+          manifest=payload["manifest"]
+          paragraphs=[p.strip() for p in manifest["script"].split("\n\n") if p.strip()]
+          if not paragraphs: raise SystemExit("Uploaded script is empty")
+          segments=[]
+          for i,p in enumerate(paragraphs):
+              kind="hero" if i==0 else ("close" if i==len(paragraphs)-1 else "evidence" if i%2 else "context")
+              segments.append({"type":kind,"text":p,"visual":p[:58].upper(),"detail":"ALFAxNBA · DOCUMENTARY"})
+          image=None; music=None
+          for a in payload["assets"]:
+              data=bytes(a["data"]); name=Path(a["name"]).name; suffix=Path(name).suffix.lower()
+              if suffix in [".jpg",".jpeg",".png",".webp"] and image is None:
+                  image=assets/("hero-source"+suffix); image.write_bytes(data)
+              elif suffix in [".mp3",".wav"] and music is None:
+                  music=assets/("music-bed"+suffix); music.write_bytes(data)
+          story={"title":manifest["title"],"eyebrow":"ALFAxNBA · UPLOAD STUDIO","voice":"am_michael","segments":segments,"assets":{"hero_image":str(image.relative_to(Path.cwd())) if image else "","music_bed":str(music.relative_to(Path.cwd())) if music else ""}}
+          (root/"story.json").write_text(json.dumps(story,ensure_ascii=False,indent=2))
+          print("Loaded upload:",manifest["title"],"scenes:",len(segments),"assets:",len(payload["assets"]))
+          PY
       - name: Install FFmpeg and speech runtime
         run: |
           sudo apt-get update
@@ -40,14 +78,6 @@ jobs:
         run: |
           npm install
           npx playwright install --with-deps chromium
-      - name: Prepare transparent player cutout when source image is supplied
-        run: |
-          if [ -f projects/nba/assets/player-source.png ]; then
-            pip install -r requirements-visual.txt
-            python scripts/make-player-cutout.py
-          else
-            echo 'No licensed player-source.png supplied; using typography-led scene.'
-          fi
       - name: Generate narration and subtitle timing
         run: python scripts/build-documentary.py
       - name: Capture scenes and assemble MP4
