@@ -96,7 +96,7 @@ The artifact includes the MP4, narration WAV, phrase-timed SRT captions, origina
 
 ## Included Claude Code skills
 
-The repository contains ten skills under `.claude/skills/`: documentary direction, visual research, scene architecture, evidence/document design, maps/timelines/diagrams, portrait cutouts, sound design, caption/voice direction, licensing audit and final quality control. These are project instructions for Claude Code, not executable features and not an API entitlement in Claude Free.
+The repository contains thirteen skills under `.claude/skills/`: documentary direction, script writing, source fact-checking, visual research, scene architecture, evidence/document design, maps/timelines/diagrams, portrait cutouts, voiceover direction, caption direction, sound design, licensing audit and final quality control. These are project instructions for Claude Code, not executable features and not an API entitlement in Claude Free.
 
 ## Honest limitations
 
