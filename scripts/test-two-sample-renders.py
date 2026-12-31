@@ -104,6 +104,7 @@ def build(slug,script,index):
     env=os.environ.copy()
     env["ALFAXNBA_INCOMING_DIR"]=str(incoming);env["ALFAXNBA_PROJECT_DIR"]=str(project);env["ALFAXNBA_OUTPUT_DIR"]=str(out)
     run(["python","scripts/editorial-director.py"],env)
+    run(["python","scripts/find-visuals.py"],env)
     run(["python","scripts/load-incoming.py"],env)
     story=json.loads((project/"story.json").read_text(encoding="utf-8"))
     segments=story["segments"]
@@ -115,10 +116,12 @@ def build(slug,script,index):
     (project/"assets").mkdir(parents=True,exist_ok=True)
     rate=22050; audio_parts=[]; durations=[]; cues=[]; captions=[]; cursor=0.0; sample_assets=set()
     for j,scene in enumerate(segments,1):
-        bg=project/"assets"/f"{slug}-scene-{j:02d}-background.jpg"
-        fg=project/"assets"/f"{slug}-scene-{j:02d}-foreground.png"
-        make_art(bg,scene["type"]+" "+scene["visual"],index*100+j)
-        make_art(fg,scene["type"],index*100+j,True)
+        fallback_bg=project/"assets"/f"{slug}-scene-{j:02d}-background.jpg"
+        fallback_fg=project/"assets"/f"{slug}-scene-{j:02d}-foreground.png"
+        bg=(ROOT/scene["image"]).resolve() if scene.get("image") else fallback_bg
+        fg=(ROOT/scene["foreground_image"]).resolve() if scene.get("foreground_image") else fallback_fg
+        if not bg.is_file(): make_art(bg,scene["type"]+" "+scene["visual"],index*100+j)
+        if not fg.is_file(): make_art(fg,scene["type"],index*100+j,True)
         if bg in sample_assets or fg in sample_assets: raise AssertionError("Repeated sample asset")
         sample_assets.update((bg,fg))
         scene["imageUri"]=bg.as_uri();scene["foregroundUri"]=fg.as_uri();scene["secondaryUri"]=""
@@ -143,8 +146,8 @@ def build(slug,script,index):
     cfg={"title":slug,"eyebrow":"ALFAXNBA / SAMPLE REGRESSION","segments":segments,"durations":durations,
          "heroImage":"","musicBed":"","format":{"width":1080,"height":1920,"fps":30}}
     (out/"render-config.json").write_text(json.dumps(cfg,ensure_ascii=False,indent=2),encoding="utf-8")
-    (out/"visual-credits.json").write_text("[]",encoding="utf-8")
-    (out/"visual-research-report.json").write_text(json.dumps({"sample":"synthetic unique visual fixtures; not archival evidence"}),encoding="utf-8")
+    if not (out/"visual-credits.json").is_file(): (out/"visual-credits.json").write_text("[]",encoding="utf-8")
+    if not (out/"visual-research-report.json").is_file(): (out/"visual-research-report.json").write_text(json.dumps({"sample":"visual search returned no candidates; synthetic fixtures used"}),encoding="utf-8")
     (out/"story-research-report.json").write_text(json.dumps({"sample":"two-script regression test; not factual research"}),encoding="utf-8")
     run(["node","scripts/capture-documentary.mjs"],env)
     run(["python","scripts/quality-check.py","--pass","1"],env)
