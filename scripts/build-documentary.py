@@ -55,6 +55,23 @@ for i, part in enumerate(audio_parts):
         joined.append(silence)
 sf.write(OUT / "narration.wav", np.concatenate(joined), 24000)
 
+# Original, locally synthesized transition sound design (no external audio assets).
+total_samples = len(np.concatenate(joined))
+sfx = np.zeros(total_samples, dtype=np.float32)
+rng = np.random.default_rng(2026)
+for scene_index, (start, end, caption_text) in enumerate(captions):
+    offset = int(start * 24000)
+    length = min(int(0.42 * 24000), max(0, total_samples - offset))
+    if length <= 0:
+        continue
+    t = np.arange(length, dtype=np.float32) / 24000
+    envelope = np.exp(-t * 8.0)
+    noise = rng.normal(0, 1, length).astype(np.float32)
+    sweep = np.sin(2 * np.pi * (95 - 48 * t) * t).astype(np.float32)
+    impact = (noise * 0.035 + sweep * 0.11) * envelope
+    sfx[offset:offset + length] += impact
+sf.write(OUT / "sound-effects.wav", np.clip(sfx, -0.9, 0.9), 24000)
+
 with (OUT / "captions.srt").open("w", encoding="utf-8") as f:
     for i, (start, end, text) in enumerate(captions, 1):
         f.write(f"{i}\n{srt_time(start)} --> {srt_time(end)}\n{text}\n\n")
