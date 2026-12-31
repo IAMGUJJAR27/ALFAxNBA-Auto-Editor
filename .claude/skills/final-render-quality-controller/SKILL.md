@@ -1,21 +1,23 @@
 ---
 name: final-render-quality-controller
-description: Validate a rendered documentary MP4 and identify visual, audio, subtitle and asset defects.
+description: Run two independent technical/playback QA passes on the finished documentary MP4.
 ---
 # Final Render Quality Controller
 
-Run the build and inspect the actual MP4, not just the configuration.
+The workflow runs two required checks after the MP4 is encoded.
 
-## Automated checks
-The workflow runs `scripts/quality-check.py` to validate the MP4, 1080x1920 dimensions, duration, audio stream, non-silent audio, subtitle file, voice, SFX and source-credit manifest.
+## Pass 1 — structure and synchronization
+- Confirm MP4/audio streams, 1080×1920 dimensions, 30fps and duration.
+- Confirm the scene timeline matches the encoded video.
+- Validate caption timing and required narration, SFX, research and visual-credit reports.
+- Create a contact sheet for visual review.
 
-## Visual review checklist
-- No black/empty scenes, missing photos, broken cutouts or cropped faces.
-- Every graphic is legible on a phone and does not collide with captions.
-- Timeline labels are chronological; diagrams and maps reflect only supported facts.
-- Scene motion is smooth and does not distract from narration.
-- Sound effects do not overpower speech; no clipping or long silent gaps.
-- Captions follow speech closely and remain within safe margins.
-- Check credits and licence terms before uploading.
+## Pass 2 — encoded playback integrity
+- Scan for long black gaps.
+- Check audio peak/clipping risk.
+- Confirm every scene has a valid timing entry.
+- Confirm the contact sheet and pass-1 report exist.
+- Combine both results into `quality-report.json`.
 
-The automated QA report cannot judge relevance, factual accuracy, visual taste, or perfect caption alignment. Report those separately after viewing the MP4.
+## Human review still required
+Watch the full MP4. Automated checks cannot prove that a historical photo shows the correct player/event, judge whether the voice sounds emotionally convincing, validate factual claims, or replace editorial judgement. Review research leads, source credits and licence terms before publishing.
