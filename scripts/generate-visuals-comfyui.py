@@ -60,10 +60,11 @@ def replace_tokens(value, positive, seed, prefix):
         return {k: replace_tokens(v, positive, seed, prefix) for k, v in value.items()}
     if isinstance(value, list):
         return [replace_tokens(v, positive, seed, prefix) for v in value]
+    if value == "{{SEED}}":
+        return int(seed)
     if isinstance(value, str):
         return (value.replace("{{POSITIVE_PROMPT}}", positive)
                      .replace("{{NEGATIVE_PROMPT}}", NEGATIVE)
-                     .replace("{{SEED}}", str(seed))
                      .replace("{{FILENAME_PREFIX}}", prefix))
     return value
 
