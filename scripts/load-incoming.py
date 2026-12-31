@@ -1,0 +1,89 @@
+from pathlib import Path
+import json, os, re, shutil
+
+ROOT = Path(__file__).resolve().parents[1]
+INCOMING = ROOT / "incoming"
+ASSETS = INCOMING / "assets"
+PROJECT = ROOT / "projects" / "nba"
+DEST = PROJECT / "assets" / "uploaded"
+PROJECT.mkdir(parents=True, exist_ok=True)
+DEST.mkdir(parents=True, exist_ok=True)
+
+script_path = INCOMING / "script.txt"
+if not script_path.is_file():
+    raise SystemExit("Missing incoming/script.txt. Upload your narration script to the incoming folder, then run this workflow again.")
+
+raw = script_path.read_text(encoding="utf-8").strip()
+paragraphs = [p.strip() for p in re.split(r"\\n\\s*\\n", raw) if p.strip()]
+if not paragraphs:
+    raise SystemExit("incoming/script.txt is empty.")
+
+title = os.environ.get("PROJECT_TITLE", "").strip()
+if not title and (INCOMING / "project-title.txt").is_file():
+    title = (INCOMING / "project-title.txt").read_text(encoding="utf-8").strip()
+title = title or "ALFAxNBA Documentary"
+
+plan = {}
+plan_path = INCOMING / "editing-plan.json"
+if plan_path.is_file():
+    try:
+        plan = json.loads(plan_path.read_text(encoding="utf-8"))
+    except Exception as exc:
+        raise SystemExit(f"editing-plan.json is invalid JSON: {exc}")
+planned = plan.get("scenes", []) if isinstance(plan, dict) else []
+if planned and len(planned) != len(paragraphs):
+    raise SystemExit(f"Editing plan has {len(planned)} scenes but script has {len(paragraphs)} paragraphs. Keep exactly one scene per paragraph.")
+
+marker_types = {"HOOK": "hero", "EVIDENCE": "evidence", "CONTEXT": "context", "TURNING POINT": "evidence", "ENDING": "close"}
+clean, markers = [], []
+for paragraph in paragraphs:
+    match = re.match(r"^\\[(HOOK|EVIDENCE|CONTEXT|TURNING POINT|ENDING)\\]\\s*", paragraph, re.I)
+    markers.append(marker_types.get(match.group(1).upper()) if match else None)
+    clean.append(re.sub(r"^\\[(HOOK|EVIDENCE|CONTEXT|TURNING POINT|ENDING)\\]\\s*", "", paragraph, flags=re.I).strip())
+
+if ASSETS.exists():
+    shutil.rmtree(DEST)
+DEST.mkdir(parents=True, exist_ok=True)
+images, music = [], ""
+for file in sorted(ASSETS.iterdir()) if ASSETS.exists() else []:
+    if not file.is_file():
+        continue
+    suffix = file.suffix.lower()
+    if suffix not in [".jpg", ".jpeg", ".png", ".webp", ".mp3", ".wav"]:
+        continue
+    target = DEST / file.name
+    shutil.copy2(file, target)
+    rel = str(target.relative_to(ROOT))
+    if suffix in [".jpg", ".jpeg", ".png", ".webp"]:
+        images.append(rel)
+    elif not music:
+        music = rel
+
+segments = []
+for i, paragraph in enumerate(clean):
+    scene = planned[i] if planned else {}
+    fallback = markers[i] or ("hero" if i == 0 else ("close" if i == len(clean)-1 else ("evidence" if i % 2 else "context")))
+    kind = scene.get("type", fallback)
+    if kind not in ["hero", "evidence", "context", "close"]:
+        kind = fallback
+    row = {"type": kind, "text": paragraph, "visual": str(scene.get("visual") or paragraph[:58].upper()), "detail": str(scene.get("detail") or "ALFAxNBA · DOCUMENTARY")}
+    for key in ["kicker", "panel_tag", "panel_title", "panel_note", "stamp", "motion", "sfx"]:
+        if scene.get(key) is not None:
+            row[key] = str(scene[key])
+    for key, out_key in [("image_index", "image"), ("foreground_index", "foreground_image")]:
+        idx = scene.get(key)
+        if isinstance(idx, int) and 1 <= idx <= len(images):
+            row[out_key] = images[idx - 1]
+        elif key == "image_index" and images:
+            row[out_key] = images[min(i, len(images)-1)]
+    segments.append(row)
+
+story = {
+    "title": title,
+    "eyebrow": "ALFAxNBA · DOCUMENTARY",
+    "voice": "am_michael",
+    "segments": segments,
+    "assets": {"hero_image": images[0] if images else "", "music_bed": music}
+}
+(PROJECT / "story.json").write_text(json.dumps(story, ensure_ascii=False, indent=2), encoding="utf-8")
+print(f"Loaded project: {title} | scenes: {len(segments)} | images: {len(images)} | music: {'yes' if music else 'no'}")
