@@ -90,14 +90,14 @@ def relevance(scene_text, page, meta, query):
     scene_terms = tokens(scene_text)
     title = page.get("title", "").replace("File:", "")
     description = " ".join([field(meta, "ImageDescription"), field(meta, "ObjectName")])
-    title_terms, desc_terms, query_terms = tokens(title), tokens(description), tokens(query)
+    title_terms, desc_terms = tokens(title), tokens(description)
     if not scene_terms:
         return 0.0, []
-    matched = sorted(scene_terms & (title_terms | desc_terms | query_terms))
-    # Titles are stronger evidence of relevance than long descriptions.
+    matched = sorted(scene_terms & (title_terms | desc_terms))
+    # Do not score query words: they were selected from the narration and would
+    # inflate every result. Only Commons title/description metadata earns credit.
     score = (2.0 * len(scene_terms & title_terms) +
-             0.8 * len(scene_terms & desc_terms) +
-             0.5 * len(scene_terms & query_terms)) / max(4.0, 2.0 * min(5, len(scene_terms)))
+             0.8 * len(scene_terms & desc_terms)) / max(5.0, 2.0 * min(5, len(scene_terms)))
     return min(1.0, score), matched
 
 manifest, report = [], []
