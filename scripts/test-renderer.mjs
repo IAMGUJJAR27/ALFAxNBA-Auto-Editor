@@ -6,7 +6,8 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const html = path.join(root, "render", "documentary.html");
 const kinds = ["hero","portrait","evidence","document","map","timeline","diagram","stats","quote","game","context","close"];
 const motions = ["slow_push","pan_left","pan_right","drift","zoom_out","tilt","parallax","reveal","hold"];
-const segments = kinds.map((type, index) => ({\n  motion: motions[index % motions.length],
+const segments = kinds.map((type, index) => ({
+  motion: motions[index % motions.length],
   type,
   kicker: "AUTOMATED TEMPLATE TEST",
   visual: "TEST SCENE",
@@ -46,7 +47,8 @@ try {
       graphic:document.getElementById("graphic").innerHTML,
       headline:document.getElementById("headline").textContent
     }));
-    if(!result.graphic || !result.headline) throw new Error("Empty layout for scene "+kinds[i]);\n    if(!result.type.includes("motion-"+segments[i].motion)) throw new Error("Motion preset not applied for "+kinds[i]);
+    if(!result.graphic || !result.headline) throw new Error("Empty layout for scene "+kinds[i]);
+    if(!result.type.includes("motion-"+segments[i].motion)) throw new Error("Motion preset not applied for "+kinds[i]);
     results.push(kinds[i]);
   }
   if(errors.length) throw new Error("Browser runtime errors: "+errors.join(" | "));
