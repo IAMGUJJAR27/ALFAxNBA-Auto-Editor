@@ -66,7 +66,8 @@ config = {
     "eyebrow": story.get("eyebrow", "ALFAxNBA · DOCUMENTARY"),
     "segments": segments,
     "durations": [max(3000, int((d + (0.18 if i < len(durations)-1 else 0)) * 1000)) for i, d in enumerate(durations)],
-    "heroImage": hero.resolve().as_uri() if hero.is_file() else ""
+    "heroImage": hero.resolve().as_uri() if hero.is_file() else "",
+    "musicBed": str(music.resolve()) if music.is_file() else ""
 }
 # Keep visual timing proportional to each spoken paragraph, with a 3-second minimum.
 config["durations"] = [max(3000, int((d + (0.18 if i < len(durations)-1 else 0)) * 1000)) for i, d in enumerate(durations)]
