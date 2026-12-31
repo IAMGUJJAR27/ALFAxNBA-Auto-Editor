@@ -5,6 +5,8 @@ on:
   push:
     paths:
       - 'projects/nba/story.json'
+      - 'projects/nba/assets/player-source.png'
+      - 'projects/nba/assets/music-bed.mp3'
       - 'render/documentary.html'
       - 'scripts/build-documentary.py'
       - 'scripts/capture-documentary.mjs'
@@ -38,6 +40,14 @@ jobs:
         run: |
           npm install
           npx playwright install --with-deps chromium
+      - name: Prepare transparent player cutout when source image is supplied
+        run: |
+          if [ -f projects/nba/assets/player-source.png ]; then
+            pip install -r requirements-visual.txt
+            python scripts/make-player-cutout.py
+          else
+            echo 'No licensed player-source.png supplied; using typography-led scene.'
+          fi
       - name: Generate narration and subtitle timing
         run: python scripts/build-documentary.py
       - name: Capture scenes and assemble MP4
