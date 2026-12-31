@@ -3,7 +3,7 @@
 from pathlib import Path
 from urllib.parse import urlencode
 from urllib.request import Request, urlopen
-import html, json, re, time
+import html, json, os, re, time
 
 ROOT=Path(__file__).resolve().parents[1]
 INCOMING=ROOT/"incoming"; ASSETS=INCOMING/"assets"; OUT=ROOT/"output"
@@ -53,7 +53,7 @@ def score_for(text,page,meta):
  matches=sorted(st&(title|desc))
  return min(1.0,(2.5*len(st&title)+0.7*len(st&desc))/max(5.0,2.0*min(5,len(st)))),matches
 
-used=set(); manifest=[]; reports=[]
+used=set(); manifest=[]; reports=[]\nbuild_salt=int(os.environ.get("GITHUB_RUN_ID","0") or 0)
 for idx,paragraph in enumerate(paragraphs,1):
  qs=queries(paragraph); candidates={}
  for q in qs:
@@ -73,9 +73,14 @@ for idx,paragraph in enumerate(paragraphs,1):
     candidates[title]={"page":page,"info":info,"meta":meta,"score":score,"matches":matches,"query":q}
   time.sleep(.12)
  ranked=sorted(candidates.values(),key=lambda x:x["score"],reverse=True)
+ pool=[x for x in ranked[:8] if x["score"]>=0.22]
+ # Rotate among relevant candidates using the build ID so reruns can discover fresh alternatives.
+ if pool:
+  offset=(build_salt+idx*3)%len(pool)
+  pool=pool[offset:]+pool[:offset]
  selected=[]
  # Two different images per beat: one cinematic background, one foreground/cutout candidate.
- for role,candidate in zip(("background","foreground"),[x for x in ranked if x["score"]>=0.22][:2]):
+ for role,candidate in zip(("background","foreground"),pool[:2]):
   page,info,meta=candidate["page"],candidate["info"],candidate["meta"]
   image_url=info.get("thumburl") or info.get("url")
   suffix=".jpg" if "jpeg" in info.get("mime","") else ".png" if "png" in info.get("mime","") else ".webp"
