@@ -28,7 +28,7 @@ jobs:
           python-version: '3.11'
       - name: Prepare narration input
         env:
-          NARRATION_SCRIPT: \${{ inputs.narration_script }}
+          NARRATION_SCRIPT: ${{ inputs.narration_script }}
         run: |
           if [ -n "$NARRATION_SCRIPT" ]; then
             mkdir -p incoming
