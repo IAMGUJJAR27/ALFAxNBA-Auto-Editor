@@ -103,7 +103,7 @@ if args.qa_pass == "1":
                  "-frames:v", "1", str(contact)])
     record("contact_sheet_created", sheet.returncode == 0 and contact.is_file() and contact.stat().st_size > 1000,
            f"{contact.stat().st_size if contact.exists() else 0} bytes")
-    for filename in ["narration.wav", "captions.srt", "sound-effects.wav", "render-config.json", "visual-credits.json", "visual-research-report.json"]:
+    for filename in ["narration.wav", "captions.srt", "sound-effects.wav", "render-config.json", "visual-credits.json", "visual-research-report.json", "story-research-report.json"]:
         f = OUT / filename
         record("output_" + filename.replace(".", "_"), f.is_file() and f.stat().st_size > 0,
                f"{f.stat().st_size if f.exists() else 0} bytes")
