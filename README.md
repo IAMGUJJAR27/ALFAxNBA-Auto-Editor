@@ -26,7 +26,11 @@ Use blank lines to separate story beats/scenes. Keep each paragraph focused on o
 
 Thirteen Claude Code skills remain under `.claude/skills/` for deeper manual creative work. They are not required for the script-only workflow and do not execute automatically in Claude Free on Android.
 
-## Sample video regression tests\n\nEvery push to the feature branch starts **ALFAxNBA Two-Script Sample Video Test**. It creates separate Jordan–Kobe and Bad Boys Pistons sample MP4s, renders different scene types with unique test-only visuals, then runs both quality passes. Download the `alfaxnba-two-script-sample-videos` artifact from that workflow to inspect both sample videos and contact sheets. These synthetic visuals test the editing engine; they are not archival images.\n\n## Important limits — no false promises
+## Sample video regression tests
+
+Every push to the feature branch starts **ALFAxNBA Two-Script Sample Video Test**. It creates separate Jordan–Kobe and Bad Boys Pistons sample MP4s, renders different scene types with unique test-only visuals, then runs both quality passes. Download the `alfaxnba-two-script-sample-videos` artifact from that workflow to inspect both sample videos and contact sheets. These synthetic visuals test the editing engine; they are not archival images.
+
+## Important limits — no false promises
 
 - The voice engine is Kokoro TTS. The director varies speed and inserts timed pauses; it does not provide a controllable human actor's full emotional performance. Natural emphasis still depends on script punctuation and model prosody.
 - Wikimedia Commons research is automated candidate discovery, not proof that an image shows the exact player, game or moment. Check the included source/credit report and watch the MP4 before publishing.
