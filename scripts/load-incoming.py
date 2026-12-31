@@ -89,7 +89,7 @@ for i, paragraph in enumerate(clean):
         kind = fallback
     motion_presets = ["slow_push", "pan_left", "drift", "zoom_out", "parallax", "reveal", "tilt", "pan_right"]
     row = {"type": kind, "motion": str(scene.get("motion") or motion_presets[i % len(motion_presets)]), "text": paragraph, "visual": str(scene.get("visual") or paragraph[:58].upper()), "detail": str(scene.get("detail") or "ALFAxNBA · DOCUMENTARY")}
-    for key in ["kicker", "panel_tag", "panel_title", "panel_note", "stamp", "motion", "sfx", "source_label", "document_date", "document_title", "quote", "attribution", "map_label", "metric_label", "visual_prompt"]:
+    for key in ["kicker", "panel_tag", "panel_title", "panel_note", "stamp", "motion", "sfx", "source_label", "document_date", "document_title", "quote", "attribution", "map_label", "metric_label", "visual_prompt", "delivery"]:
         if scene.get(key) is not None:
             row[key] = str(scene[key])
     for key in ["events", "stats", "nodes", "edges", "route_points", "court_points", "highlight_terms", "redactions"]:
@@ -99,6 +99,14 @@ for i, paragraph in enumerate(clean):
         row["document_text"] = scene["document_text"]
     if scene.get("generate_visual") is True:
         row["generate_visual"] = True
+    try:
+        row["voice_speed"] = max(0.85, min(1.15, float(scene.get("voice_speed", 1.0))))
+    except (TypeError, ValueError):
+        row["voice_speed"] = 1.0
+    try:
+        row["pause_after"] = max(0.08, min(1.5, float(scene.get("pause_after", 0.2))))
+    except (TypeError, ValueError):
+        row["pause_after"] = 0.2
     # Prefer an explicitly selected image, then the matching discovered visual.
     auto_match = auto_images.get(i + 1)
     idx = scene.get("image_index")
@@ -106,8 +114,6 @@ for i, paragraph in enumerate(clean):
         row["image"] = images[idx - 1]
     elif auto_match:
         row["image"] = auto_match
-    elif images:
-        row["image"] = images[min(i, len(images)-1)]
     idx = scene.get("foreground_index")
     if isinstance(idx, int) and 1 <= idx <= len(images):
         row["foreground_image"] = images[idx - 1]
