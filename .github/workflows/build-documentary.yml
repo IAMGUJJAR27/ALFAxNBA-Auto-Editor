@@ -22,6 +22,8 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
+      - name: Discover free visuals matched to the script
+        run: python scripts/find-visuals.py
       - name: Load project from incoming folder
         env:
           PROJECT_TITLE: ${{ inputs.project_title }}
@@ -50,5 +52,6 @@ jobs:
             output/narration.wav
             output/captions.srt
             output/sound-effects.wav
+            output/visual-credits.json
           if-no-files-found: error
           retention-days: 7
