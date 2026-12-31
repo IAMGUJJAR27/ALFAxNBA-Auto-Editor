@@ -11,7 +11,9 @@ body{font-family:Arial,Helvetica,sans-serif;color:var(--paper)}
 #grain{position:absolute;inset:0;z-index:20;pointer-events:none;opacity:.12;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.5'/%3E%3C/svg%3E")}
 #orb{position:absolute;width:1050px;height:1050px;border:1px solid #ffffff12;border-radius:50%;right:-510px;top:150px;box-shadow:0 0 0 80px #ffffff08,0 0 0 180px #ffffff05}
 #photo-wrap{position:absolute;right:-100px;top:115px;width:980px;height:1390px;opacity:0;overflow:hidden;transform:translate3d(100px,0,0) scale(1.13);transition:opacity .8s,transform 1.2s cubic-bezier(.2,.7,.2,1);mask-image:linear-gradient(to bottom,black 70%,transparent 100%)}
-#photo{width:100%;height:100%;object-fit:contain;object-position:right bottom;filter:grayscale(.18) contrast(1.12) brightness(.9) drop-shadow(-24px 28px 32px #000b);transform:scale(1.02)}
+#photo{width:100%;height:100%;object-fit:cover;object-position:right bottom;filter:grayscale(.18) contrast(1.12) brightness(.9) drop-shadow(-24px 28px 32px #000b);transform:scale(1.02)}
+#foreground-wrap{position:absolute;right:-55px;top:155px;width:900px;height:1330px;z-index:4;opacity:0;transform:translate3d(65px,0,0) scale(1.04);transition:opacity .7s,transform 1s cubic-bezier(.2,.7,.2,1);mask-image:linear-gradient(to bottom,black 72%,transparent 100%);pointer-events:none}
+#foreground{width:100%;height:100%;object-fit:contain;object-position:right bottom;filter:contrast(1.08) drop-shadow(-28px 30px 36px #000e)}
 #photo-shade{position:absolute;inset:0;background:linear-gradient(90deg,#111 0%,#1119 32%,transparent 90%),linear-gradient(0deg,#111 0%,transparent 48%)}
 #left-rule{position:absolute;left:82px;top:210px;width:6px;height:0;background:var(--amber);transition:height .7s}
 #eyebrow{position:absolute;left:120px;top:210px;font-size:25px;letter-spacing:7px;color:var(--amber);opacity:0;transition:opacity .5s}
@@ -31,7 +33,8 @@ body{font-family:Arial,Helvetica,sans-serif;color:var(--paper)}
 #footer{position:absolute;left:120px;bottom:142px;color:#b58a61;font-size:22px;letter-spacing:6px}
 #counter{position:absolute;right:105px;bottom:140px;color:#9c9083;font-size:22px;letter-spacing:4px}
 .active #left-rule{height:420px}.active #eyebrow,.active #kicker,.active #headline,.active #detail,.active #graphic{opacity:1;transform:translateY(0)}
-.active #photo-wrap{opacity:.86;transform:translate3d(0,0,0) scale(1)}
+.active #photo-wrap{opacity:.62;transform:translate3d(0,0,0) scale(1)}
+.active #foreground-wrap{opacity:1;transform:translate3d(0,0,0) scale(1)}
 .scene-evidence #evidence{transform:rotate(-2deg) translateY(0)}
 .scene-context #evidence{transform:rotate(1deg) translateY(0)}
 .scene-close #evidence{border-color:#d59a5b99}
@@ -44,7 +47,7 @@ body{font-family:Arial,Helvetica,sans-serif;color:var(--paper)}
 .motion-hold #photo{animation:none}
 </style></head>
 <body><main id="stage">
-<div id="orb"></div><div id="photo-wrap"><img id="photo" alt=""><div id="photo-shade"></div></div>
+<div id="orb"></div><div id="photo-wrap"><img id="photo" alt=""><div id="photo-shade"></div></div><div id="foreground-wrap"><img id="foreground" alt=""></div>
 <div id="left-rule"></div><div id="eyebrow"></div><div id="kicker"></div><div id="headline"></div><div id="detail"></div>
 <section id="graphic"><div class="panel" id="evidence"><div class="tag" id="panel-tag">COURT-SIDE NOTES / 001</div><div class="big" id="panel-title">THE MOMENT<br>UNDER REVIEW</div><div class="small" id="panel-note">SEQUENCE · CONTEXT · RECORD</div><div id="stamp">CASE FILE</div></div>
 <svg id="court" viewBox="0 0 360 320" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M20 20H340V300H20Z M20 160H340 M180 20V300 M20 90H100V230H20 M340 90H260V230H340" stroke="#d6a16c" stroke-width="3"/><circle cx="180" cy="160" r="52" stroke="#d6a16c" stroke-width="3"/><circle cx="60" cy="160" r="40" stroke="#d6a16c" stroke-width="3"/><circle cx="300" cy="160" r="40" stroke="#d6a16c" stroke-width="3"/><path d="M20 20L340 300M340 20L20 300" stroke="#d6a16c" stroke-opacity=".16" stroke-width="2"/></svg>
@@ -52,7 +55,7 @@ body{font-family:Arial,Helvetica,sans-serif;color:var(--paper)}
 <div id="footer">ALFAxNBA · DOCUMENTARY</div><div id="counter"></div><div id="timeline"><span id="progress"></span></div><div id="grain"></div></main>
 <script>
 const cfg=window.ALFAXNBA_CONFIG||{},segments=cfg.segments||[],durations=cfg.durations||segments.map(()=>6000);
-const stage=document.getElementById('stage'),photo=document.getElementById('photo');
+const stage=document.getElementById('stage'),photo=document.getElementById('photo'),foreground=document.getElementById('foreground');
 if(cfg.heroImage){photo.src=cfg.heroImage}else{document.getElementById('photo-wrap').style.display='none'}
 document.getElementById('eyebrow').textContent=cfg.eyebrow||'ALFAxNBA · FIELD NOTES';
 const total=durations.reduce((a,b)=>a+b,0);
@@ -61,6 +64,7 @@ function showAt(ms){
  for(let i=0;i<durations.length;i++){if(ms<start+durations[i]){index=i;break}start+=durations[i]}
  const s=segments[index]||{},kind=s.type||(['hero','evidence','context','close'][index%4]);
  if(s.imageUri&&photo.src!==s.imageUri){photo.src=s.imageUri;document.getElementById('photo-wrap').style.display='block'}
+ const fgWrap=document.getElementById('foreground-wrap');if(s.foregroundUri){if(foreground.src!==s.foregroundUri)foreground.src=s.foregroundUri;fgWrap.style.display='block'}else{fgWrap.style.display='none'}
  stage.className='scene-'+kind+' motion-'+(s.motion||'slow_push');void stage.offsetWidth;
  document.getElementById('kicker').textContent=s.kicker||'THE STORY BEHIND THE MOMENT';
  document.getElementById('headline').textContent=s.visual||s.text||'';
