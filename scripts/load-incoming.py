@@ -14,9 +14,7 @@ if not script_path.is_file():
     raise SystemExit("Missing incoming/script.txt. Upload your narration script to the incoming folder, then run this workflow again.")
 
 raw = script_path.read_text(encoding="utf-8").strip()
-paragraphs = [p.strip() for p in re.split(r"
-\s*
-", raw) if p.strip()]
+paragraphs = [p.strip() for p in re.split(r"\n\s*\n", raw) if p.strip()]
 if not paragraphs:
     raise SystemExit("incoming/script.txt is empty.")
 
