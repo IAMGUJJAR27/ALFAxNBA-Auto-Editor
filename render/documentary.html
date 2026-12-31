@@ -4,39 +4,65 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>ALFAxNBA Documentary</title>
 <style>
-*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#111}
-body{font-family:Arial,Helvetica,sans-serif;color:#f3eee6}
-#stage{position:relative;width:1080px;height:1920px;overflow:hidden;background:radial-gradient(ellipse at 72% 28%,#443326 0,transparent 40%),linear-gradient(145deg,#26221e,#101010 58%,#211b16)}
-#texture{position:absolute;inset:0;opacity:.13;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.4'/%3E%3C/svg%3E")}
-#photo-wrap{position:absolute;right:-90px;top:260px;width:850px;height:1120px;opacity:0;transform:translateX(80px) scale(1.08);transition:opacity .9s,transform 1.2s;overflow:hidden;mask-image:linear-gradient(to bottom,black 65%,transparent)}
-#photo{width:100%;height:100%;object-fit:cover;filter:grayscale(.25) contrast(1.12);transform:scale(1.02)}
-#shade{position:absolute;inset:0;background:linear-gradient(90deg,#15120f 0%,rgba(20,17,14,.8) 28%,transparent 85%),linear-gradient(0deg,#111 0%,transparent 45%)}
-#left-rule{position:absolute;left:86px;top:230px;width:7px;height:0;background:#c18a55;transition:height .7s}
-#eyebrow{position:absolute;left:125px;top:232px;font-size:28px;letter-spacing:7px;color:#d1a477;opacity:0;transition:opacity .5s}
-#headline{position:absolute;left:120px;top:620px;width:850px;font-size:104px;line-height:.94;letter-spacing:-4px;font-weight:900;text-transform:uppercase;opacity:0;transform:translateY(42px);transition:opacity .6s,transform .8s}
-#detail{position:absolute;left:128px;top:1010px;width:760px;color:#d0c6b9;font-size:37px;line-height:1.3;opacity:0;transform:translateY(24px);transition:opacity .6s .15s,transform .7s .15s}
-#footer{position:absolute;left:125px;bottom:150px;color:#b58a61;font-size:24px;letter-spacing:6px}
-#counter{position:absolute;right:110px;bottom:148px;color:#8e8174;font-size:23px;letter-spacing:4px}
-.active #left-rule{height:390px}.active #eyebrow{opacity:1}.active #headline{opacity:1;transform:translateY(0)}.active #detail{opacity:1;transform:translateY(0)}.active #photo-wrap{opacity:.72;transform:translateX(0) scale(1)}
+:root{--paper:#eee8dc;--muted:#aaa093;--amber:#d59a5b;--red:#a84936;--ink:#10100f}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#090909}
+body{font-family:Arial,Helvetica,sans-serif;color:var(--paper)}
+#stage{position:relative;width:1080px;height:1920px;overflow:hidden;background:radial-gradient(ellipse at 75% 22%,#51402e 0,transparent 38%),linear-gradient(145deg,#25221e,#0c0d0e 58%,#211a15)}
+#grain{position:absolute;inset:0;z-index:20;pointer-events:none;opacity:.12;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.5'/%3E%3C/svg%3E")}
+#orb{position:absolute;width:1050px;height:1050px;border:1px solid #ffffff12;border-radius:50%;right:-510px;top:150px;box-shadow:0 0 0 80px #ffffff08,0 0 0 180px #ffffff05}
+#photo-wrap{position:absolute;right:-110px;top:150px;width:900px;height:1240px;opacity:0;overflow:hidden;transform:translate3d(100px,0,0) scale(1.13);transition:opacity .8s,transform 1.2s cubic-bezier(.2,.7,.2,1);mask-image:linear-gradient(to bottom,black 48%,transparent 98%)}
+#photo{width:100%;height:100%;object-fit:cover;filter:grayscale(.35) contrast(1.15) brightness(.72);transform:scale(1.05)}
+#photo-shade{position:absolute;inset:0;background:linear-gradient(90deg,#111 0%,#1119 32%,transparent 90%),linear-gradient(0deg,#111 0%,transparent 48%)}
+#left-rule{position:absolute;left:82px;top:210px;width:6px;height:0;background:var(--amber);transition:height .7s}
+#eyebrow{position:absolute;left:120px;top:210px;font-size:25px;letter-spacing:7px;color:var(--amber);opacity:0;transition:opacity .5s}
+#kicker{position:absolute;left:120px;top:340px;font-size:22px;letter-spacing:5px;color:#bcb1a2;opacity:0;transform:translateY(20px);transition:.6s}
+#headline{position:absolute;left:112px;top:480px;width:850px;font-size:106px;line-height:.91;letter-spacing:-5px;font-weight:900;text-transform:uppercase;opacity:0;transform:translateY(48px);transition:opacity .65s,transform .8s}
+#detail{position:absolute;left:120px;top:900px;width:760px;color:#d0c6b9;font-size:36px;line-height:1.32;opacity:0;transform:translateY(24px);transition:opacity .6s .12s,transform .7s .12s}
+#graphic{position:absolute;left:120px;right:100px;top:1190px;height:360px;opacity:0;transform:translateY(35px);transition:opacity .7s .2s,transform .8s .2s}
+.panel{position:absolute;background:linear-gradient(135deg,#29251fdd,#111111ed);border:1px solid #d5a16a66;box-shadow:0 24px 60px #0008}
+#evidence{left:0;top:0;width:690px;height:300px;padding:30px 34px;transform:rotate(-2deg)}
+#evidence .tag{font-size:18px;letter-spacing:5px;color:var(--amber)}
+#evidence .big{font-size:52px;font-weight:900;line-height:1.05;margin-top:22px}
+#evidence .small{font-size:21px;color:#bdb2a5;letter-spacing:2px;margin-top:18px}
+#stamp{position:absolute;right:0;bottom:8px;border:3px solid var(--red);color:#d77d69;padding:15px 20px;font-size:21px;letter-spacing:4px;transform:rotate(8deg)}
+#court{position:absolute;right:-10px;top:0;width:360px;height:320px;opacity:.68}
+#timeline{position:absolute;left:0;right:0;bottom:0;height:8px;background:#ffffff20}
+#timeline span{display:block;height:100%;width:0;background:var(--amber);transition:width .5s}
+#footer{position:absolute;left:120px;bottom:142px;color:#b58a61;font-size:22px;letter-spacing:6px}
+#counter{position:absolute;right:105px;bottom:140px;color:#9c9083;font-size:22px;letter-spacing:4px}
+.active #left-rule{height:420px}.active #eyebrow,.active #kicker,.active #headline,.active #detail,.active #graphic{opacity:1;transform:translateY(0)}
+.active #photo-wrap{opacity:.86;transform:translate3d(0,0,0) scale(1)}
+.scene-evidence #evidence{transform:rotate(-2deg) translateY(0)}
+.scene-context #evidence{transform:rotate(1deg) translateY(0)}
+.scene-close #evidence{border-color:#d59a5b99}
 </style></head>
-<body><main id="stage"><div id="texture"></div><div id="photo-wrap"><img id="photo"><div id="shade"></div></div><div id="left-rule"></div><div id="eyebrow"></div><div id="headline"></div><div id="detail"></div><div id="footer">ALFAxNBA · DOCUMENTARY</div><div id="counter"></div></main>
+<body><main id="stage">
+<div id="orb"></div><div id="photo-wrap"><img id="photo" alt=""><div id="photo-shade"></div></div>
+<div id="left-rule"></div><div id="eyebrow"></div><div id="kicker"></div><div id="headline"></div><div id="detail"></div>
+<section id="graphic"><div class="panel" id="evidence"><div class="tag" id="panel-tag">COURT-SIDE NOTES / 001</div><div class="big" id="panel-title">THE MOMENT<br>UNDER REVIEW</div><div class="small" id="panel-note">SEQUENCE · CONTEXT · RECORD</div><div id="stamp">CASE FILE</div></div>
+<svg id="court" viewBox="0 0 360 320" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M20 20H340V300H20Z M20 160H340 M180 20V300 M20 90H100V230H20 M340 90H260V230H340" stroke="#d6a16c" stroke-width="3"/><circle cx="180" cy="160" r="52" stroke="#d6a16c" stroke-width="3"/><circle cx="60" cy="160" r="40" stroke="#d6a16c" stroke-width="3"/><circle cx="300" cy="160" r="40" stroke="#d6a16c" stroke-width="3"/><path d="M20 20L340 300M340 20L20 300" stroke="#d6a16c" stroke-opacity=".16" stroke-width="2"/></svg>
+</section>
+<div id="footer">ALFAxNBA · DOCUMENTARY</div><div id="counter"></div><div id="timeline"><span id="progress"></span></div><div id="grain"></div></main>
 <script>
-const cfg=window.ALFAXNBA_CONFIG||{};
-const segments=cfg.segments||[];
-const stage=document.getElementById('stage');
-const photo=document.getElementById('photo');
-if(cfg.heroImage){photo.src=cfg.heroImage;document.getElementById('photo-wrap').style.display='block'}else{document.getElementById('photo-wrap').style.display='none'}
+const cfg=window.ALFAXNBA_CONFIG||{},segments=cfg.segments||[],durations=cfg.durations||segments.map(()=>6000);
+const stage=document.getElementById('stage'),photo=document.getElementById('photo');
+if(cfg.heroImage){photo.src=cfg.heroImage}else{document.getElementById('photo-wrap').style.display='none'}
 document.getElementById('eyebrow').textContent=cfg.eyebrow||'ALFAxNBA · FIELD NOTES';
-const durations=cfg.durations||segments.map(()=>6000);
 const total=durations.reduce((a,b)=>a+b,0);
 function showAt(ms){
- let t=0,index=segments.length-1;
- for(let i=0;i<durations.length;i++){if(ms<t+durations[i]){index=i;break}t+=durations[i]}
- const s=segments[index]||{};
- stage.classList.remove('active');void stage.offsetWidth;
+ let start=0,index=segments.length-1;
+ for(let i=0;i<durations.length;i++){if(ms<start+durations[i]){index=i;break}start+=durations[i]}
+ const s=segments[index]||{},kind=s.type||(['hero','evidence','context','close'][index%4]);
+ stage.className='scene-'+kind;void stage.offsetWidth;
+ document.getElementById('kicker').textContent=s.kicker||'THE STORY BEHIND THE MOMENT';
  document.getElementById('headline').textContent=s.visual||s.text||'';
  document.getElementById('detail').textContent=s.detail||'';
+ document.getElementById('panel-tag').textContent=s.panel_tag||'COURT-SIDE NOTES / '+String(index+1).padStart(3,'0');
+ document.getElementById('panel-title').innerHTML=(s.panel_title||'THE MOMENT UNDER REVIEW').replace(/\n/g,'<br>');
+ document.getElementById('panel-note').textContent=s.panel_note||'SEQUENCE · CONTEXT · RECORD';
+ document.getElementById('stamp').textContent=s.stamp||'CASE FILE';
  document.getElementById('counter').textContent=String(index+1).padStart(2,'0')+' / '+String(segments.length).padStart(2,'0');
+ document.getElementById('progress').style.width=((ms/total)*100)+'%';
  stage.classList.add('active');
 }
 window.showAt=showAt;window.DURATION_MS=total;showAt(0);
