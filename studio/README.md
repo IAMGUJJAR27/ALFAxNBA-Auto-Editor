@@ -12,17 +12,21 @@ The normal workflow needs **only one input: your narration script**. It runs on 
 6. Wait for **Quality pass 1** and **Quality pass 2** to succeed.
 7. Download **alfaxnba-documentary-build**.
 
-You do not need to upload photos or create `editing-plan.json`. The system searches for per-scene visual candidates automatically and uses editorial graphics when it cannot find a suitable image.
+You do not need to upload photos or create `editing-plan.json`. The director automatically chooses a different scene layout where the script supports it: timeline, stat cards/charts, evidence board, newspaper/document, relationship diagram, court play diagram, portrait and map-style route graphic. The system searches for per-scene visual candidates automatically and uses editorial graphics when it cannot find a suitable image.
 
 ## What happens automatically
 
-- Directs the script into a sequence of documentary scenes.
+- Splits the pasted narration into short story beats (normally one or two sentences per scene) and directs each beat independently.
 - Chooses layouts, camera movement, graphics, scene sound cues and a delivery mode.
-- Searches Wikimedia Commons for each scene and records visual source/licence metadata.
-- Generates Kokoro American-English narration with scene-specific pacing and timed pauses.
+- Searches Wikimedia Commons separately for each beat, finds up to two different images per scene (background plus foreground/cutout candidate), avoids reusing a file within the build, and rotates candidate selection between new GitHub runs.
+- Generates Kokoro American-English narration with scene-specific pacing, punctuation pauses and phrase-triggered reveal/impact/document SFX accents mixed under the spoken voice.
 - Times every visual scene to its narration segment.
 - Renders vertical 1080×1920 / 30fps MP4, captions, sound effects and music mix.
 - Runs two separate automated QA passes and exports both reports plus a contact sheet.
+
+## Two-script sample MP4 regression
+
+Every push also runs **ALFAxNBA Two-Script Sample Video Test**. It builds two different story scripts (Jordan–Kobe and Bad Boys Pistons) into separate vertical MP4s using unique test-only scene visuals, then runs both QA passes on each file. Download the `alfaxnba-two-script-sample-videos` artifact from that workflow to inspect both sample videos, contact sheets and QA reports. Test visuals are synthetic and are not historical NBA photos.
 
 ## Voice delivery
 
@@ -30,7 +34,7 @@ The director uses a single consistent American-English voice. It adjusts speakin
 
 ## Visual research and factual safety
 
-Wikipedia research leads and Wikimedia Commons visual candidates are collected per scene. Commons candidates are filtered by licence metadata and matched against each script paragraph. A candidate is not proof of identity or event accuracy. When no good candidate is found, the system does not reuse an unrelated photo; it relies on the scene's designed graphic treatment. Check `visual-credits.json`, `visual-research-report.json` and the contact sheet.
+Wikipedia research leads and Wikimedia Commons visual candidates are collected per scene. Commons candidates are filtered by licence metadata and matched against each individual script beat; the same downloaded file is not assigned to multiple scenes. A candidate is not proof of identity or event accuracy. When no good candidate is found, the system does not reuse an unrelated photo; it relies on the scene's designed graphic treatment. Check `visual-credits.json`, `visual-research-report.json` and the contact sheet.
 
 Optional AI illustration generation still requires a ComfyUI server and GPU that you control. No free hosted GPU is included. Never present AI artwork as real archival evidence.
 
