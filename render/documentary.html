@@ -146,7 +146,7 @@ function mapHTML(s){
  const coords=nodes.map(p=>({x:safeNum(p.x,50),y:safeNum(p.y,50),label:esc(p.label||p.name||"POINT")}));
  const paths=coords.map((p,i)=>i?'<line class="map-line" x1="'+coords[i-1].x+'%" y1="'+coords[i-1].y+'%" x2="'+p.x+'%" y2="'+p.y+'%"/>':"").join("");
  const circles=coords.map(p=>'<circle class="map-dot" cx="'+p.x+'%" cy="'+p.y+'%" r="10"/><text class="map-label" x="'+p.x+'%" y="'+(p.y-4)+'%">'+p.label+'</text>').join("");
- return '<div class="node-map"><svg viewBox="0 0 900 520" preserveAspectRatio="none"><path d="M40 250 C160 50 300 450 450 230 S730 60 860 300" stroke="#ffffff14" stroke-width="3" fill="none"/>'+paths+circles+'</svg></div>';
+ return '<div class="node-map"><div style="position:absolute;z-index:2;left:30px;top:24px;font-size:17px;letter-spacing:4px;color:#d5a06a">'+esc(s.map_label||s.panel_tag||"NARRATIVE CONNECTIONS")+'</div><svg viewBox="0 0 900 520" preserveAspectRatio="none"><path d="M40 250 C160 50 300 450 450 230 S730 60 860 300" stroke="#ffffff14" stroke-width="3" fill="none"/>'+paths+circles+'</svg></div>';
 }
 function courtHTML(s){
  const pts=list(s.court_points).slice(0,8);
@@ -155,7 +155,7 @@ function courtHTML(s){
  const xy=nodes.map(p=>({x:safeNum(p.x,50)*9,y:safeNum(p.y,50)*5.2}));
  const path=xy.map((p,i)=>(i?"L":"M")+p.x+" "+p.y).join(" ");
  const dots=xy.map(p=>'<circle class="court-dot" cx="'+p.x+'" cy="'+p.y+'" r="13"/>').join("");
- return '<div class="court-wrap"><svg viewBox="0 0 900 520"><rect x="10" y="10" width="880" height="500" rx="8" fill="#171512" stroke="#d4a36b" stroke-width="4"/><path d="M450 10V510 M10 260H890 M10 120H180V400H10 M890 120H720V400H890" stroke="#d4a36b" stroke-width="3" fill="none"/><circle cx="450" cy="260" r="90" stroke="#d4a36b" stroke-width="3" fill="none"/><path class="court-path" d="'+path+'"/>'+dots+'</svg></div>';
+ return '<div class="court-wrap"><div style="font-size:17px;letter-spacing:4px;color:#d5a06a;margin:0 0 10px 4px">'+esc(s.panel_tag||"PLAY DIAGRAM / COURT VIEW")+'</div><svg viewBox="0 0 900 520"><rect x="10" y="10" width="880" height="500" rx="8" fill="#171512" stroke="#d4a36b" stroke-width="4"/><path d="M450 10V510 M10 260H890 M10 120H180V400H10 M890 120H720V400H890" stroke="#d4a36b" stroke-width="3" fill="none"/><circle cx="450" cy="260" r="90" stroke="#d4a36b" stroke-width="3" fill="none"/><path class="court-path" d="'+path+'"/>'+dots+'</svg></div>';
 }
 function diagramHTML(s){
  const nodes=list(s.nodes).slice(0,7);
@@ -166,7 +166,7 @@ function diagramHTML(s){
  list(s.edges).forEach(e=>{const a=Number(e.from),b=Number(e.to);if(pos[a]&&pos[b])lines+='<line class="diagram-edge" x1="'+pos[a].x+'" y1="'+pos[a].y+'" x2="'+pos[b].x+'" y2="'+pos[b].y+'"/>'});
  if(!lines){for(let i=1;i<pos.length;i++)lines+='<line class="diagram-edge" x1="'+pos[i-1].x+'" y1="'+pos[i-1].y+'" x2="'+pos[i].x+'" y2="'+pos[i].y+'"/>'}
  const circles=pos.map(p=>'<rect class="diagram-node" x="'+(p.x-135)+'" y="'+(p.y-36)+'" width="270" height="72" rx="8"/><text class="diagram-label" x="'+p.x+'" y="'+(p.y+6)+'">'+p.label+'</text>').join("");
- return '<div class="diagram-wrap"><svg viewBox="0 0 900 520">'+lines+circles+'</svg></div>';
+ return '<div class="diagram-wrap"><div style="font-size:17px;letter-spacing:4px;color:#d5a06a;margin:18px 0 0 24px">'+esc(s.panel_tag||"RELATIONSHIP / PROCESS MAP")+'</div><svg viewBox="0 0 900 520">'+lines+circles+'</svg></div>';
 }
 function graphicHTML(s,kind){
  if(kind==="document"){
