@@ -98,10 +98,7 @@ for i, paragraph in enumerate(clean):
         row["secondary_image"] = images[idx - 1]
     segments.append(row)
 
-story = {
-    "title": title,
-    "eyebrow": "ALFAxNBA · DOCUMENTARY",
-    voice = str(plan.get("voice") or "am_michael")
+voice = str(plan.get("voice") or "am_michael")
 if not re.fullmatch(r"[A-Za-z0-9_]+", voice):
     voice = "am_michael"
 try:
@@ -109,9 +106,12 @@ try:
 except (TypeError, ValueError):
     voice_speed = 1.0
 
-"voice": voice,
-"voice_speed": voice_speed,
-"language": "a",
+story = {
+    "title": title,
+    "eyebrow": "ALFAxNBA · DOCUMENTARY",
+    "voice": voice,
+    "voice_speed": voice_speed,
+    "language": "a",
     "segments": segments,
     "assets": {"hero_image": images[0] if images else (auto_images.get(1) or ""), "music_bed": music}
 }
