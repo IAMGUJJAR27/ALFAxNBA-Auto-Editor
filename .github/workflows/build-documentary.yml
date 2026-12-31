@@ -43,15 +43,21 @@ jobs:
           test -n "$UPLOAD_GATE_TOKEN" || (echo "Missing UPLOAD_GATE_TOKEN secret" && exit 1)
           test -n "$WORKER_BASE_URL" || (echo "Missing UPLOAD_WORKER_URL repository variable" && exit 1)
           python - <<'PY'
-          import json, os, urllib.request
+          import json, os, re, urllib.request
           from pathlib import Path
           url=os.environ["WORKER_BASE_URL"].rstrip("/")+"/job/"+os.environ["JOB_ID"]
           req=urllib.request.Request(url,headers={"Authorization":"Bearer "+os.environ["UPLOAD_GATE_TOKEN"]})
           with urllib.request.urlopen(req,timeout=120) as r: payload=json.load(r)
           root=Path("projects/nba"); assets=root/"assets"; assets.mkdir(parents=True,exist_ok=True)
           manifest=payload["manifest"]
-          paragraphs=[p.strip() for p in manifest["script"].split("\n\n") if p.strip()]
-          if not paragraphs: raise SystemExit("Uploaded script is empty")
+          raw_paragraphs=[p.strip() for p in manifest["script"].split("\n\n") if p.strip()]
+          marker_types={"HOOK":"hero","EVIDENCE":"evidence","CONTEXT":"context","TURNING POINT":"evidence","ENDING":"close"}
+          paragraphs=[]; marker_kinds=[]
+          for paragraph in raw_paragraphs:
+              match=re.match(r"^\[(HOOK|EVIDENCE|CONTEXT|TURNING POINT|ENDING)\]\s*",paragraph,re.I)
+              marker_kinds.append(marker_types.get(match.group(1).upper()) if match else None)
+              paragraphs.append(re.sub(r"^\[(HOOK|EVIDENCE|CONTEXT|TURNING POINT|ENDING)\]\s*","",paragraph,flags=re.I).strip())
+          if not paragraphs or any(not p for p in paragraphs): raise SystemExit("Uploaded script contains an empty scene")
           plan_text=manifest.get("editing_plan") or ""
           plan=json.loads(plan_text) if plan_text else {}
           planned=plan.get("scenes",[]) if isinstance(plan,dict) else []
@@ -59,7 +65,7 @@ jobs:
               raise SystemExit(f"Claude plan has {len(planned)} scenes but script has {len(paragraphs)} paragraphs. Make one scene per paragraph.")
           segments=[]
           for i,p in enumerate(paragraphs):
-              default_kind="hero" if i==0 else ("close" if i==len(paragraphs)-1 else "evidence" if i%2 else "context")
+              default_kind=marker_kinds[i] or ("hero" if i==0 else ("close" if i==len(paragraphs)-1 else "evidence" if i%2 else "context"))
               scene=planned[i] if planned else {}
               kind=scene.get("type",default_kind)
               if kind not in ["hero","evidence","context","close"]: kind=default_kind
