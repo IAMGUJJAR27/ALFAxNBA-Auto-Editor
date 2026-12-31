@@ -7,6 +7,10 @@ on:
         description: "Optional title override (leave blank to use incoming/project-title.txt)"
         required: false
         type: string
+      narration_script:
+        description: "Optional full narration script; separate scenes with blank lines. Overrides incoming/script.txt."
+        required: false
+        type: string
 permissions:
   contents: read
 
@@ -22,6 +26,15 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
+      - name: Prepare narration input
+        env:
+          NARRATION_SCRIPT: \${{ inputs.narration_script }}
+        run: |
+          if [ -n "$NARRATION_SCRIPT" ]; then
+            mkdir -p incoming
+            printf '%s\n' "$NARRATION_SCRIPT" > incoming/script.txt
+          fi
+          test -s incoming/script.txt || { echo "Paste narration_script in Run workflow or upload incoming/script.txt."; exit 1; }
       - name: Validate Python and renderer JavaScript syntax
         run: |
           python -m py_compile scripts/*.py
