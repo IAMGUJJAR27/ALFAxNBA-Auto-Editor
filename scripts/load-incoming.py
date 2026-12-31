@@ -70,12 +70,18 @@ for i, paragraph in enumerate(clean):
     for key in ["kicker", "panel_tag", "panel_title", "panel_note", "stamp", "motion", "sfx"]:
         if scene.get(key) is not None:
             row[key] = str(scene[key])
-    for key, out_key in [("image_index", "image"), ("foreground_index", "foreground_image")]:
-        idx = scene.get(key)
-        if isinstance(idx, int) and 1 <= idx <= len(images):
-            row[out_key] = images[idx - 1]
-        elif key == "image_index" and images:
-            row[out_key] = images[min(i, len(images)-1)]
+    # Prefer an explicitly selected image, then the matching discovered visual.
+    auto_match = next((p for p in images if Path(p).stem.startswith("auto_visual_scene_%03d" % (i + 1))), None)
+    idx = scene.get("image_index")
+    if isinstance(idx, int) and 1 <= idx <= len(images):
+        row["image"] = images[idx - 1]
+    elif auto_match:
+        row["image"] = auto_match
+    elif images:
+        row["image"] = images[min(i, len(images)-1)]
+    idx = scene.get("foreground_index")
+    if isinstance(idx, int) and 1 <= idx <= len(images):
+        row["foreground_image"] = images[idx - 1]
     segments.append(row)
 
 story = {
