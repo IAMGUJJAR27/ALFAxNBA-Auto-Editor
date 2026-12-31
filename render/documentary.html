@@ -35,6 +35,13 @@ body{font-family:Arial,Helvetica,sans-serif;color:var(--paper)}
 .scene-evidence #evidence{transform:rotate(-2deg) translateY(0)}
 .scene-context #evidence{transform:rotate(1deg) translateY(0)}
 .scene-close #evidence{border-color:#d59a5b99}
+@keyframes slowpush{from{transform:scale(1.01)}to{transform:scale(1.10)}}
+@keyframes panleft{from{transform:scale(1.08) translateX(2%)}to{transform:scale(1.08) translateX(-2%)}}
+@keyframes panright{from{transform:scale(1.08) translateX(-2%)}to{transform:scale(1.08) translateX(2%)}}
+.motion-slow_push #photo{animation:slowpush 8s ease-in-out both}
+.motion-pan_left #photo{animation:panleft 8s ease-in-out both}
+.motion-pan_right #photo{animation:panright 8s ease-in-out both}
+.motion-hold #photo{animation:none}
 </style></head>
 <body><main id="stage">
 <div id="orb"></div><div id="photo-wrap"><img id="photo" alt=""><div id="photo-shade"></div></div>
@@ -54,7 +61,7 @@ function showAt(ms){
  for(let i=0;i<durations.length;i++){if(ms<start+durations[i]){index=i;break}start+=durations[i]}
  const s=segments[index]||{},kind=s.type||(['hero','evidence','context','close'][index%4]);
  if(s.imageUri&&photo.src!==s.imageUri){photo.src=s.imageUri;document.getElementById('photo-wrap').style.display='block'}
- stage.className='scene-'+kind;void stage.offsetWidth;
+ stage.className='scene-'+kind+' motion-'+(s.motion||'slow_push');void stage.offsetWidth;
  document.getElementById('kicker').textContent=s.kicker||'THE STORY BEHIND THE MOMENT';
  document.getElementById('headline').textContent=s.visual||s.text||'';
  document.getElementById('detail').textContent=s.detail||'';
