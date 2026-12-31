@@ -78,7 +78,7 @@ for paragraph in paragraphs:
 if ASSETS.exists():
     shutil.rmtree(DEST)
 DEST.mkdir(parents=True, exist_ok=True)
-images, auto_images, music = [], {}, ""
+images, auto_images, auto_foregrounds, music = [], {}, {}, ""
 for file in sorted(ASSETS.iterdir()) if ASSETS.exists() else []:
     if not file.is_file():
         continue
@@ -91,7 +91,7 @@ for file in sorted(ASSETS.iterdir()) if ASSETS.exists() else []:
     if suffix in [".jpg", ".jpeg", ".png", ".webp"]:
         auto_match = re.match(r"auto_visual_scene_(\d+)_(bg|fg)", file.stem)
         if auto_match:
-            auto_images[int(auto_match.group(1))] = rel
+            (auto_images if auto_match.group(2) == "bg" else auto_foregrounds)[int(auto_match.group(1))] = rel
         else:
             images.append(rel)
     elif not music:
