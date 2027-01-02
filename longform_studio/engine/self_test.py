@@ -45,14 +45,9 @@ def build_self_test(output_dir):
         draw.rectangle((55,55,700,125),fill=(0,0,0,170))
         draw.text((78,82),label,fill=(247,231,204))
         image.save(path)
-    card=Image.new("RGBA",(640,620),(0,0,0,0))
-    draw=ImageDraw.Draw(card)
-    draw.rectangle((8,8,632,612),fill=(224,210,184,248),outline=(129,76,44,255),width=8)
-    draw.text((55,55),"SOURCE CARD / TEST ONLY",fill=(36,29,22,255))
-    draw.line((55,120,580,120),fill=(176,55,43,255),width=6)
-    draw.text((55,170),"NO HISTORICAL CLAIMS",fill=(36,29,22,255))
-    draw.text((55,220),"PLACEHOLDER SOURCE TEXT",fill=(36,29,22,255))
-    card_path=assets/"source_card_test.png";card.save(card_path)
+    card_path=Path(AdvancedMotionGraphicsEngine().create_photo_card(
+        arena,assets/"source_card_test.png","Synthetic arena detail",
+        "SOURCE: SYNTHETIC TEST PLATE · NOT ARCHIVAL",width=660,height=470))
     foreground=Image.new("RGBA",(520,900),(0,0,0,0))
     draw=ImageDraw.Draw(foreground)
     draw.ellipse((155,25,365,235),fill=(215,178,135,255))
@@ -71,7 +66,9 @@ def build_self_test(output_dir):
         encoding="utf-8")
     scenes=[
         {"path":str(arena),"duration":3.5,"movement":"slow_push","transition":"cut",
-         "secondary_path":str(card_path),"foreground_path":str(foreground_path)},
+         "photo_cards":[{"path":str(card_path),"width":560,"x":0.61,"y":0.12,
+                         "rotation":-2.0,"drift":"fly_in_right"}],
+         "foreground_path":str(foreground_path)},
         {"path":str(paper),"duration":3.5,"movement":"pan_left","transition":"dissolve",
          "graphic_path":str(graphic)},
         {"path":str(evidence),"duration":3.5,"movement":"slow_pull","transition":"dip_to_black"}
@@ -96,7 +93,7 @@ def build_self_test(output_dir):
         "render":render,
         "technical_qc":qc,
         "black_frame_events":black,
-        "layers_exercised":["background","secondary source-card plane","transparent foreground illustration","full-frame original graphic"],
+        "layers_exercised":["background","animated source-labelled photo card","transparent foreground illustration","full-frame original graphic"],
         "transitions_exercised":["cut","dissolve","dip_to_black"],
         "subtitle_canvas":"1920x1080 ASS"
     }
