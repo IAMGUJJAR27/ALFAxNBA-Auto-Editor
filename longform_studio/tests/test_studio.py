@@ -35,7 +35,7 @@ class TestLongFormSkills(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             output=Path(CinematicVisualGenerator().make_background(Path(directory)/"paper.png","paper",640,360))
             self.assertTrue(output.is_file())
-            self.assertEqual(Image.open(output).size,(640,360))
+            with Image.open(output) as image:\n                self.assertEqual(image.size,(640,360))
 
     def test_motion_graphics_requires_matching_data(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -172,7 +172,7 @@ class TestProductionRightsGate(unittest.TestCase):
             project_path=root/"project.json";project_path.write_text(json.dumps(project),encoding="utf-8")
             gate=project_gate(project_path)
             self.assertFalse(gate["valid"])
-            self.assertTrue(any("not rights-cleared" in issue for issue in gate["issues"]),gate["issues"])
+            self.assertTrue(any("without documented rights clearance" in issue for issue in gate["issues"]),gate["issues"])
 
     @staticmethod
     def _wav_for_gate(path):
