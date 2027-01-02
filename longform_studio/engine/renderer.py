@@ -76,15 +76,30 @@ class LongFormRenderer:
         else:
             inputs += ["-stream_loop","-1","-i",str(source)]
         layers=[]
-        for key in ("secondary_path","foreground_path","graphic_path"):
+        for key in ("secondary_path",):
             value=scene.get(key)
             if value:
                 path=Path(value)
                 if not path.is_file():
                     raise FileNotFoundError(f"{key} missing: {path}")
                 inputs += ["-loop","1","-framerate",str(self.fps),"-t",str(duration),"-i",str(path)]
-                layers.append((key,len(layers)+1))
-        frames=max(1,round(duration*self.fps))
+                layers.append((key,len(layers)+1,{}))
+        photo_cards=scene.get("photo_cards",[])
+        for card in photo_cards:
+            card=card if isinstance(card,dict) else {"path":card}
+            path=Path(card.get("path",""))
+            if not path.is_file():
+                raise FileNotFoundError(f"Photo card is missing: {path}")
+            inputs += ["-loop","1","-framerate",str(self.fps),"-t",str(duration),"-i",str(path)]
+            layers.append(("photo_card",len(layers)+1,card))
+        for key in ("foreground_path","graphic_path"):
+            value=scene.get(key)
+            if value:
+                path=Path(value)
+                if not path.is_file():
+                    raise FileNotFoundError(f"{key} missing: {path}")
+                inputs += ["-loop","1","-framerate",str(self.fps),"-t",str(duration),"-i",str(path)]
+                layers.append((key,len(layers)+1,{}))
         movement=scene.get("movement","slow_push")
         if media_type=="image":
             zoom="1.0" if movement=="static" else "min(zoom+0.00018,1.025)" if movement in {"slow_push","parallax"} else "max(zoom-0.00018,1.0)"
@@ -102,13 +117,36 @@ class LongFormRenderer:
                         "setpts=PTS-STARTPTS,setsar=1")
         filters=[f"[0:v]{background},format=yuv420p[bg]"]
         current="[bg]"
-        for layer_no,(key,index) in enumerate(layers,1):
+        for layer_no,(key,index,options) in enumerate(layers,1):
             if key=="secondary_path":
                 filters.append(f"[{index}:v]scale=620:620:force_original_aspect_ratio=decrease,"
                                "pad=640:640:(ow-iw)/2:(oh-ih)/2:color=black@0,format=rgba,"
                                "colorchannelmixer=aa=0.97[secondary]")
                 filters.append(f"{current}[secondary]overlay=x='W-w-72+10*sin(t/3)':"
                                "y='56+8*sin(t/2)':eval=frame:shortest=1[comp%d]"%layer_no)
+            elif key=="photo_card":
+                target_width=max(320,min(int(options.get("width",560)),1100))
+                angle=max(-14.0,min(float(options.get("rotation",0.0)),14.0))
+                opacity=max(0.1,min(float(options.get("opacity",1.0)),1.0))
+                x_value=options.get("x",0.58)
+                y_value=options.get("y",0.08)
+                x_expr=f"W*{float(x_value):.4f}" if isinstance(x_value,float) and 0<=x_value<=1 else str(int(x_value))
+                y_expr=f"H*{float(y_value):.4f}" if isinstance(y_value,float) and 0<=y_value<=1 else str(int(y_value))
+                drift=str(options.get("drift","float"))
+                if drift=="fly_in_left":
+                    x_expr=f"({x_expr})+180*(1-min(t/0.65,1))+8*sin(t/2)"
+                elif drift=="fly_in_right":
+                    x_expr=f"({x_expr})-180*(1-min(t/0.65,1))+8*sin(t/2)"
+                elif drift=="float":
+                    x_expr=f"({x_expr})+8*sin(t/2)"
+                else:
+                    x_expr=f"({x_expr})"
+                y_expr=f"({y_expr})+7*sin(t/2.4)"
+                filters.append(f"[{index}:v]scale={target_width}:-1,format=rgba,"
+                               f"rotate={angle:.3f}*PI/180:ow=rotw(iw):oh=roth(ih):c=none,"
+                               f"fade=t=in:st=0:d=0.3:alpha=1,colorchannelmixer=aa={opacity:.3f}[card{layer_no}]")
+                filters.append(f"{current}[card{layer_no}]overlay=x='{x_expr}':y='{y_expr}':"
+                               f"eval=frame:shortest=1[comp{layer_no}]")
             elif key=="foreground_path":
                 filters.append(f"[{index}:v]scale=-1:{int(self.height*.92)},format=rgba,"
                                "fade=t=in:st=0:d=0.35:alpha=1[foreground]")
