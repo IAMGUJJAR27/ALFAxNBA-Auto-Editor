@@ -35,7 +35,8 @@ class TestLongFormSkills(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             output=Path(CinematicVisualGenerator().make_background(Path(directory)/"paper.png","paper",640,360))
             self.assertTrue(output.is_file())
-            with Image.open(output) as image:\n                self.assertEqual(image.size,(640,360))
+            with Image.open(output) as image:
+                self.assertEqual(image.size,(640,360))
 
     def test_motion_graphics_requires_matching_data(self):
         with tempfile.TemporaryDirectory() as directory:
