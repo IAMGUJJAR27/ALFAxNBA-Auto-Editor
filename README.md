@@ -28,7 +28,7 @@ Thirteen Claude Code skills remain under `.claude/skills/` for deeper manual cre
 
 ## Sample video regression tests
 
-Every push to the feature branch starts **ALFAxNBA Two-Script Sample Video Test**. It creates separate Jordan–Kobe and Bad Boys Pistons sample MP4s, runs per-scene Wikimedia visual research, renders different scene types with non-repeated candidates (using unique synthetic placeholders only when research finds no match), then runs both quality passes. Download the `alfaxnba-two-script-sample-videos` artifact from that workflow to inspect both sample videos and contact sheets. Any synthetic fallback is clearly test-only and is not archival evidence. Review the included credits and contact sheets for real candidate images.
+Every push to the feature branch starts **ALFAxNBA Two-Script Sample Video Test**. It creates separate Jordan–Kobe and Bad Boys Pistons sample MP4s using deterministic, explicitly labelled synthetic test plates (`NOT ARCHIVAL`). This isolates renderer regression checks from Wikimedia availability/rate limits. These plates are never used by the production build. The test checks scene variety, per-scene asset uniqueness, narration sync, encoded MP4 integrity and both QA passes. It does **not** prove historical photo identity, archive rights or source research quality; those are checked separately by the source-aware production researcher and fail-closed asset gate.
 
 ## Important limits — no false promises
 
