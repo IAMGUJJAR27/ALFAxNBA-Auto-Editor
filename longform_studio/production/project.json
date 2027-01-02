@@ -1,0 +1,38 @@
+{
+  "title": "The Whistle and the Evidence: The 2002 Kings–Lakers Game 6",
+  "format": "long_form_documentary",
+  "resolution": [
+    1920,
+    1080
+  ],
+  "fps": 30,
+  "duration_min": 720,
+  "duration_max": 900,
+  "script": "script.md",
+  "script_word_min": 1800,
+  "script_word_max": 2200,
+  "asset_manifest": "asset_manifest.csv",
+  "source_register": "source_register.csv",
+  "source_ids": [
+    "S01",
+    "S02",
+    "S03",
+    "S04",
+    "S05",
+    "S06"
+  ],
+  "scene_media_file": "scene_media.json.gz",
+  "voiceover": {
+    "file": ""
+  },
+  "music": {
+    "file": ""
+  },
+  "sfx": {
+    "files": []
+  },
+  "subtitles": {
+    "file": ""
+  },
+  "output_file": "final/ALFANBA_documentary.mp4"
+}

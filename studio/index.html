@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ALFAxNBA Auto Editor</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101113;color:#f4f0e8;font:16px system-ui,Arial}.wrap{max-width:760px;margin:auto;padding:26px 18px 50px}.brand{color:#d5a16b;letter-spacing:4px;font-size:12px;font-weight:800}.hero{font-size:clamp(34px,8vw,56px);font-weight:900;line-height:1;margin:18px 0}.sub,.hint{color:#aaa197;line-height:1.55}.card{background:#1a1b1e;border:1px solid #393633;border-radius:16px;padding:17px;margin:16px 0}label{display:block;font-weight:700;margin-bottom:8px}textarea{width:100%;min-height:260px;background:#111214;color:#f4f0e8;border:1px solid #49443e;border-radius:10px;padding:12px;font:inherit;resize:vertical}.btn{display:block;text-align:center;text-decoration:none;border:0;border-radius:10px;background:#d5a16b;color:#17120d;font-weight:800;padding:14px;width:100%;margin-top:12px}.steps{padding-left:22px;line-height:1.7}code{color:#e5bb8e}.pill{display:inline-block;border:1px solid #62503d;color:#e6bd8d;border-radius:20px;padding:4px 10px;font-size:12px}
+</style></head><body><main class="wrap">
+<div class="brand">ALFAxNBA · AUTO EDITOR</div>
+<div class="hero">Paste your script.<br><span style="color:#d5a16b">Get a documentary cut.</span></div>
+<p class="sub">One required input. The workflow researches scene visuals, directs the edit and voice pacing, synchronizes visuals to narration, renders the vertical video, then runs two quality-control passes.</p>
+<div class="card"><span class="pill">ONLY REQUIRED INPUT</span><label for="script" style="margin-top:14px">Your complete narration script</label><textarea id="script" placeholder="Paste your full NBA documentary script here.&#10;&#10;Use a blank line when you want to start a new story beat or scene."></textarea><a class="btn" id="run" href="https://github.com/IAMGUJJAR27/ALFAxNBA-Auto-Editor/actions/workflows/build-documentary.yml" target="_blank" rel="noopener">COPY SCRIPT &amp; OPEN BUILD WORKFLOW</a><p class="hint" id="status">After the workflow opens: tap Run workflow and paste the copied script into narration_script. The director splits it into separate story-beat scenes automatically.</p></div>
+<div class="card"><b>What the system does</b><ol class="steps"><li>Splits your script into separate 1–2 sentence documentary beats.</li><li>Finds fresh, non-repeated background and foreground image candidates for each scene and records credits/licences.</li><li>Chooses visual layouts, motion, graphics and sound cues.</li><li>Creates American-English Kokoro narration with varied pacing and dramatic pauses.</li><li>Keeps each scene on screen for its matching narration segment.</li><li>Renders 1080×1920 / 30fps MP4 with captions and sound design.</li><li>Runs two separate technical/playback QA passes before uploading the artifact.</li></ol></div>
+<div class="card"><b>Honest limitations</b><p class="hint">Voice pacing and pauses are automated; full human-level emotional acting is not guaranteed. Image research finds licensed candidates but cannot prove the exact historical identity/event. The two QA passes catch technical defects, not factual mistakes or editorial taste. AI image generation requires a ComfyUI server/GPU you control; GitHub does not provide unlimited free generation.</p></div>
+</main><script>
+const script=document.getElementById('script'), run=document.getElementById('run'), status=document.getElementById('status');
+run.addEventListener('click',async e=>{
+ const value=script.value.trim();
+ if(!value){e.preventDefault();status.textContent='Paste your narration script first.';return}
+ try{await navigator.clipboard.writeText(value);status.textContent='Script copied. In the workflow page, tap Run workflow and paste it into narration_script.'}
+ catch(err){status.textContent='Clipboard access was blocked. Copy the script manually, then paste it into narration_script in the workflow.'}
+});
+</script></body></html>

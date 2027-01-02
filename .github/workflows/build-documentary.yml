@@ -1,0 +1,121 @@
+name: ALFAxNBA Documentary Build
+
+on:
+  workflow_dispatch:
+    inputs:
+      project_title:
+        description: "Optional title override (leave blank to use incoming/project-title.txt)"
+        required: false
+        type: string
+      narration_script:
+        description: "Optional full narration script; separate scenes with blank lines. Overrides incoming/script.txt."
+        required: false
+        type: string
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Prepare narration input
+        env:
+          NARRATION_SCRIPT: ${{ inputs.narration_script }}
+        run: |
+          if [ -n "$NARRATION_SCRIPT" ]; then
+            mkdir -p incoming
+            printf '%s\n' "$NARRATION_SCRIPT" > incoming/script.txt
+          fi
+          test -s incoming/script.txt || { echo "Paste narration_script in Run workflow or upload incoming/script.txt."; exit 1; }
+      - name: Automatically direct the script into scenes and voice delivery
+        run: python scripts/editorial-director.py
+      - name: Research story claims and gather source leads per scene
+        run: python scripts/research-script.py
+      - name: Validate Python and renderer JavaScript syntax
+        run: |
+          python -m py_compile scripts/*.py
+          node --check scripts/capture-documentary.mjs
+          node --check scripts/check-renderer.mjs
+          node scripts/check-renderer.mjs
+      - name: Source-aware research — identify players, events, dates, images and footage requirements
+        run: python scripts/research-visual-assets.py
+      - name: HARD GATE — verify real story-matched assets for every scene
+        run: python scripts/asset-gate.py
+      - name: Load project from incoming folder
+        env:
+          PROJECT_TITLE: ${{ inputs.project_title }}
+        run: python scripts/load-incoming.py
+      - name: Install FFmpeg and speech runtime
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg espeak-ng fonts-liberation
+          python -m pip install --upgrade pip
+          pip install torch==2.6.0+cpu --index-url https://download.pytorch.org/whl/cpu
+          pip install -r requirements-voice.txt numpy
+      - name: Optional AI visual generation with self-hosted ComfyUI
+        env:
+          COMFYUI_URL: ${{ secrets.COMFYUI_URL }}
+          COMFYUI_API_KEY: ${{ secrets.COMFYUI_API_KEY }}
+        run: python scripts/generate-visuals-comfyui.py
+      - name: Install visual preparation tools only when cutouts are requested
+        run: |
+          if python -c "import json; s=json.load(open('projects/nba/story.json')); raise SystemExit(0 if any(x.get('foreground_image') for x in s.get('segments', [])) else 1)"; then
+            pip install -r requirements-visual.txt
+          else
+            echo "No cutouts selected; skipping rembg/Pillow installation."
+          fi
+      - name: Prepare transparent foreground cutouts
+        run: python scripts/prepare-assets.py
+      - name: Install Playwright Chromium
+        run: |
+          npm install
+          npx playwright install --with-deps chromium
+      - name: Browser-test all cinematic scene templates
+        run: node scripts/test-renderer.mjs
+      - name: Generate narration, phrase captions and sound design
+        run: python scripts/build-documentary.py
+      - name: Capture scenes and assemble MP4
+        run: node scripts/capture-documentary.mjs
+      - name: Quality pass 1 — structure, timing, captions and render integrity
+        run: python scripts/quality-check.py --pass 1
+      - name: Quality pass 2 — encoded video, black gaps, audio peaks and scene integrity
+        run: python scripts/quality-check.py --pass 2
+      - name: Upload asset failure report when pre-render gate blocks the build
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: alfaxnba-asset-gate-diagnostics
+          path: |
+            output/asset-gate-report.json
+            output/visual-research-report.json
+            output/visual-credits.json
+          if-no-files-found: ignore
+          retention-days: 7
+      - name: Upload final MP4 and working assets
+        uses: actions/upload-artifact@v4
+        with:
+          name: alfaxnba-documentary-build
+          path: |
+            output/alfaxnba-documentary.mp4
+            output/narration.wav
+            output/captions.srt
+            output/sound-effects.wav
+            output/visual-credits.json
+            output/visual-asset-manifest.csv
+            output/asset-gate-report.json
+            output/visual-research-report.json
+            output/story-research-report.json
+            output/contact-sheet.jpg
+            output/quality-pass-1.json
+            output/quality-pass-2.json
+            output/quality-report.json
+          if-no-files-found: error
+          retention-days: 7

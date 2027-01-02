@@ -1,0 +1,64 @@
+name: ALFANBA Long-Form Studio Validation
+
+on:
+  push:
+    branches:
+      - feature/stage-1-smoke-render
+    paths:
+      - "longform_studio/**"
+      - ".github/workflows/longform-studio-validation.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  longform-engine:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install FFmpeg and Python dependency
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg fonts-liberation
+          python -m pip install --upgrade pip
+          pip install pillow
+      - name: Compile all long-form Python modules
+        env:
+          PYTHONPATH: longform_studio
+        run: python -m compileall -q longform_studio
+      - name: Run skills, layered-renderer and rights-gate unit tests
+        env:
+          PYTHONPATH: longform_studio
+        run: python -m unittest discover -s longform_studio/tests -v
+      - name: Render 16:9 layered self-test (test media only)
+        env:
+          PYTHONPATH: longform_studio
+        run: python -m engine.self_test --output-dir output/longform-studio-self-test
+      - name: Confirm the real production gate blocks missing licensed media
+        env:
+          PYTHONPATH: longform_studio
+        run: |
+          set +e
+          python -m engine.pipeline --project production/project.json --check-only
+          code=$?
+          set -e
+          if [ "$code" -ne 2 ]; then
+            echo "Expected production gate exit code 2 (blocked on missing staged media); got $code"
+            exit 1
+          fi
+          echo "PASS: production gate refused to create an incomplete documentary."
+      - name: Upload renderer test video and diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: alfanba-longform-studio-engine-test
+          path: |
+            output/longform-studio-self-test/
+            longform_studio/reports/render_gate.json
+          if-no-files-found: warn
+          retention-days: 7

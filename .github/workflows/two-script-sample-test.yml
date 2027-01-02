@@ -1,0 +1,41 @@
+name: ALFAxNBA Two-Script Sample Video Test
+
+on:
+  push:
+    branches:
+      - feature/stage-1-smoke-render
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  two-independent-sample-builds:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install render and sample voice dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg espeak-ng fonts-liberation
+          python -m pip install --upgrade pip pillow
+          npm install
+          npx playwright install --with-deps chromium
+      - name: Check all documentary scene templates
+        run: node scripts/test-renderer.mjs
+      - name: Build two different scripts into separate sample MP4s
+        run: python scripts/test-two-sample-renders.py
+      - name: Upload both sample MP4s and two-pass reports
+        uses: actions/upload-artifact@v4
+        with:
+          name: alfaxnba-two-script-sample-videos
+          path: output/sample-regression/
+          if-no-files-found: error
+          retention-days: 7

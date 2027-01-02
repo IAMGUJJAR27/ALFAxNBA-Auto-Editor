@@ -1,0 +1,81 @@
+name: ALFAxNBA Code Validation
+
+on:
+  push:
+    branches:
+      - feature/stage-1-smoke-render
+  pull_request:
+    branches:
+      - feature/stage-1-smoke-render
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  syntax-and-config:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Validate Python syntax
+        run: python -m py_compile scripts/*.py
+      - name: Install FFmpeg for audio-chain smoke tests
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+      - name: Smoke-test narration, SFX and music mixing filters
+        run: python scripts/test-audio-mix.py
+      - name: Validate JavaScript syntax
+        run: |
+          node --check scripts/capture-documentary.mjs
+          node --check scripts/check-renderer.mjs
+          node --check scripts/test-renderer.mjs
+          node scripts/check-renderer.mjs
+      - name: Validate JSON configuration
+        run: |
+          python -m json.tool studio/comfyui-api-workflow.example.json > /dev/null
+          python -m json.tool projects/nba/story.json > /dev/null
+      - name: Install long-form renderer test dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg fonts-liberation
+          pip install pillow
+      - name: Compile and test 16:9 long-form Studio modules
+        env:
+          PYTHONPATH: longform_studio
+        run: |
+          python -m compileall -q longform_studio
+          python -m unittest discover -s longform_studio/tests -v
+      - name: Render layered 16:9 long-form engine self-test (synthetic test media only)
+        env:
+          PYTHONPATH: longform_studio
+        run: python -m engine.self_test --output-dir output/longform-studio-self-test
+      - name: Verify production gate blocks incomplete archival package
+        env:
+          PYTHONPATH: longform_studio
+        run: |
+          set +e
+          python -m engine.pipeline --project production/project.json --check-only
+          code=$?
+          set -e
+          if [ "$code" -ne 2 ]; then
+            echo "Expected exit 2 for missing rights-cleared assets; got $code"
+            exit 1
+          fi
+          echo "PASS: incomplete production package remains blocked."
+      - name: Upload long-form renderer engineering test
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: alfanba-longform-engine-validation
+          path: |
+            output/longform-studio-self-test/
+            longform_studio/reports/render_gate.json
+          if-no-files-found: warn
+          retention-days: 7

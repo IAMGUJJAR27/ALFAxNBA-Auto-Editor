@@ -1,0 +1,11 @@
+name = "alfaxnba-upload"
+main = "worker.js"
+compatibility_date = "2026-12-31"
+
+[[r2_buckets]]
+binding = "JOBS"
+bucket_name = "alfaxnba-jobs"
+
+[vars]
+GITHUB_REPO = "IAMGUJJAR27/ALFAxNBA-Auto-Editor"
+GITHUB_WORKFLOW = "build-documentary.yml"
