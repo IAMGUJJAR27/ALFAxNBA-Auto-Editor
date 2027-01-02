@@ -90,6 +90,18 @@ def project_gate(project_path):
             layer=scene.get(key)
             if layer and not resolve(base,layer).is_file():
                 issues.append(f"{scene_id}: {key} file is missing.")
+        for card_index,card in enumerate(scene.get("photo_cards",[]),1):
+            card_path=resolve(base,card.get("path",""))
+            if not card_path or not card_path.is_file():
+                issues.append(f"{scene_id}: photo card {card_index} file is missing.")
+            if not card.get("source_line"):
+                issues.append(f"{scene_id}: photo card {card_index} has no visible provenance line.")
+            if not card.get("source_asset_id"):
+                issues.append(f"{scene_id}: photo card {card_index} is not linked to an asset manifest record.")
+            elif card.get("source_asset_id") not in scene.get("source_asset_ids",[]):
+                issues.append(f"{scene_id}: photo card {card_index} source asset is not listed in the scene source_asset_ids.")
+        if scene.get("requires_archival_asset") and not scene.get("source_asset_ids"):
+            issues.append(f"{scene_id}: an archival visual is required but no source asset is assigned.")
         for asset_id in scene.get("source_asset_ids",[]):
             used_asset_ids.add(asset_id)
             record=by_id.get(asset_id)
@@ -159,6 +171,9 @@ def render_production(gate,output_override=None):
         for key in ("path","secondary_path","foreground_path","graphic_path"):
             if scene.get(key):
                 scene[key]=str(resolve(base,scene[key]))
+        for card in scene.get("photo_cards",[]):
+            if card.get("path"):
+                card["path"]=str(resolve(base,card["path"]))
         scenes.append(scene)
     voice=resolve(base,config["voiceover"]["file"])
     music=resolve(base,config["music"]["file"])
