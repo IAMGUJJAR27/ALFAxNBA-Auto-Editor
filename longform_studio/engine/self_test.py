@@ -16,13 +16,13 @@ from skills.motion_graphics import AdvancedMotionGraphicsEngine
 from skills.quality_inspector import DocumentaryQualityInspector
 
 
-def write_test_audio(path,duration=12.0,rate=48000):
+def write_test_audio(path,duration=12.0,rate=48000,frequency=165):
     """Create a low-level test tone; explicitly not production narration."""
     with wave.open(str(path),"wb") as audio:
         audio.setnchannels(2);audio.setsampwidth(2);audio.setframerate(rate)
         chunk=bytearray()
         for n in range(int(duration*rate)):
-            sample=int(2500*math.sin(2*math.pi*165*n/rate))
+            sample=int(2500*math.sin(2*math.pi*frequency*n/rate))
             chunk.extend(struct.pack("<hh",sample,sample))
             if len(chunk)>=65536:
                 audio.writeframes(chunk);chunk.clear()
@@ -104,7 +104,9 @@ def build_self_test(output_dir):
     foreground.save(foreground_path)
 
     voice=output/"test_tone_not_voiceover.wav"
-    write_test_audio(voice)
+    music=output/"test_music_not_for_publication.wav"
+    write_test_audio(voice,frequency=165)
+    write_test_audio(music,frequency=110)
     srt=output/"test_captions.srt"
     srt.write_text(
         "1\n00:00:00,000 --> 00:00:03,000\nA layered widescreen documentary test.\n\n"
@@ -125,7 +127,7 @@ def build_self_test(output_dir):
     ]
     video=output/"ALFANBA_LONGFORM_SELF_TEST_ONLY.mp4"
     render=LongFormRenderer((1920,1080),30,.55,"ultrafast").render(
-        scenes,voice,video,subtitles=srt,temp_dir=output/"render_temp")
+        scenes,voice,video,music=music,subtitles=srt,temp_dir=output/"render_temp")
     inspector=DocumentaryQualityInspector()
     qc=inspector.inspect_video(video,expected=(1920,1080),min_duration=9.45,max_duration=9.6)
     black=inspector.detect_black_frames(video)
