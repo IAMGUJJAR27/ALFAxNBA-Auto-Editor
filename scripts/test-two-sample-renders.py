@@ -40,6 +40,23 @@ def srt_time(sec):
     ms=round(sec*1000); h,ms=divmod(ms,3600000); m,ms=divmod(ms,60000); s,ms=divmod(ms,1000)
     return f"{h:02}:{m:02}:{s:02},{ms:03}"
 
+def add_phrase_captions(target,start,duration,text):
+    words=text.split()
+    groups=[]; current=[]
+    for word in words:
+        candidate=current+[word]
+        if current and (len(candidate)>5 or len(" ".join(candidate))>34):
+            groups.append(current); current=[word]
+        else:
+            current=candidate
+    if current: groups.append(current)
+    weights=[max(1,sum(len(w)+0.5 for w in group)) for group in groups]
+    total=sum(weights); cursor=start
+    for i,(group,weight) in enumerate(zip(groups,weights)):
+        end=start+duration if i==len(groups)-1 else cursor+duration*weight/total
+        target.append((cursor,end," ".join(group)))
+        cursor=end
+
 def make_sfx(path,frames,rate,cues):
     data=[]
     for i in range(frames):
@@ -139,7 +156,7 @@ def build(slug,script,index):
             frames=w.readframes(w.getnframes()); count=w.getnframes(); sr=w.getframerate()
         if sr!=rate: raise AssertionError(f"Unexpected eSpeak sample rate {sr}")
         audio_parts.append(frames); spoken=count/rate; pause=0.36
-        durations.append(int((spoken+pause)*1000));captions.append((cursor,cursor+spoken,scene["text"]))
+        durations.append(int((spoken+pause)*1000));add_phrase_captions(captions,cursor,spoken,scene["text"])
         cues.append(int(cursor*rate));cursor+=spoken+pause
     if fixture_scene_assets != len(segments):
         raise AssertionError(f"{slug}: expected one synthetic test fixture per scene; found {fixture_scene_assets}/{len(segments)}.")
