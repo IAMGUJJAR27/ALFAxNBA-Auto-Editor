@@ -40,3 +40,13 @@ Every push to the feature branch starts **ALFAxNBA Two-Script Sample Video Test*
 - Captions are phrase-timed, not exact word-level forced alignment.
 - GitHub Actions usage limits apply. Unlimited cloud renders cannot be promised.
 - Do not present generated illustrations as real NBA archival photographs or broadcast footage. Use media you own or are licensed to use.
+
+
+## Additional ALFANBA documentary skills
+
+The following 15 skill instruction files were added from the supplied Documentary Studio and Production Kit archives under `.claude/skills/`:
+
+- Studio: cinematic editor, cinematic visual generator, motion graphics, quality inspector, scriptwriter, sound design, visual researcher and voiceover director.
+- Production Kit: documentary editor, quality inspector, visual generator, sound designer, voiceover director, motion graphics, documentary scriptwriter and NBA visual researcher.
+
+These are Claude skill instructions for planning and reviewing work. They do not automatically run Python code or replace the existing GitHub Actions renderer. The source ZIPs also contain standalone Python skill modules and a separate long-form rendering engine; those executable modules have not been merged into the current Shorts pipeline, because their project schema and renderer are separate and need an integration pass before they can safely run here.
