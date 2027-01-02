@@ -169,6 +169,8 @@ class TestLongFormRenderer(unittest.TestCase):
             self.assertTrue(report["valid"],report["issues"])
             self.assertEqual(report["audio"]["sample_rate"],"48000")
             self.assertEqual(int(report["audio"]["channels"]),2)
+            self.assertAlmostEqual(report["audio_duration"],9.5,delta=0.05)
+            self.assertLessEqual(report["duration_delta"],0.5)
 
 
 class TestProductionRightsGate(unittest.TestCase):
