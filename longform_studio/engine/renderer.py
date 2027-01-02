@@ -222,7 +222,11 @@ class LongFormRenderer:
             graph.append(f"[{next_index}:a]volume=0.20,aresample=48000,afade=t=in:st=0:d=2[musicraw]")
             graph.append(f"[musicraw][{voice_index}:a]sidechaincompress=threshold=0.025:ratio=5:"
                          "attack=25:release=650[musicduck]")
-            mix_labels.append("[musicduck]")
+            music_fade_start=max(0.0,elapsed-8.0)
+            music_fade_duration=min(8.0,elapsed)
+            graph.append(f"[musicduck]afade=t=out:st={music_fade_start:.3f}:"
+                         f"d={music_fade_duration:.3f}[musicfinal]")
+            mix_labels.append("[musicfinal]")
             next_index+=1
         for n,item in enumerate(sfx):
             inputs += ["-i",str(item["path"])]
