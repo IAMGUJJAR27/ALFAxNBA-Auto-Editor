@@ -44,7 +44,7 @@ jobs:
           PYTHONPATH: longform_studio
         run: |
           set +e
-          python -m engine.pipeline --project longform_studio/production/project.json --check-only
+          python -m engine.pipeline --project production/project.json --check-only
           code=$?
           set -e
           if [ "$code" -ne 2 ]; then
@@ -59,6 +59,6 @@ jobs:
           name: alfanba-longform-studio-engine-test
           path: |
             output/longform-studio-self-test/
-            reports/render_gate.json
+            longform_studio/reports/render_gate.json
           if-no-files-found: warn
           retention-days: 7
