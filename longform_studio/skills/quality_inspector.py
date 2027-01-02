@@ -24,13 +24,31 @@ class DocumentaryQualityInspector:
             fps=video.get("avg_frame_rate","0/1")
             if fps not in {"30/1","30000/1001"}:
                 issues.append(f"Unexpected frame rate {fps}")
+        audio_duration=0.0
         if not audio:
             issues.append("Missing audio stream")
-        elif str(audio.get("sample_rate",""))!="48000" or int(audio.get("channels",0) or 0)!=2:
-            issues.append("Audio must be 48 kHz stereo")
+        else:
+            if str(audio.get("sample_rate",""))!="48000" or int(audio.get("channels",0) or 0)!=2:
+                issues.append("Audio must be 48 kHz stereo")
+            try:
+                audio_duration=float(audio.get("duration",0) or 0)
+            except (TypeError,ValueError):
+                audio_duration=0.0
+            if not audio_duration:
+                try:
+                    time_base=audio.get("time_base","0/1").split("/")
+                    audio_duration=float(audio.get("duration_ts",0))*float(time_base[0])/float(time_base[1])
+                except (TypeError,ValueError,ZeroDivisionError,IndexError):
+                    audio_duration=0.0
+            if audio_duration<=0:
+                issues.append("Audio stream duration is missing or invalid")
+            elif abs(audio_duration-duration)>0.5:
+                issues.append(f"Audio/video duration mismatch: audio {audio_duration:.3f}s vs video {duration:.3f}s")
         if not min_duration<=duration<=max_duration:
             issues.append(f"Duration {duration:.2f}s outside {min_duration}–{max_duration}s")
-        return {"valid":not issues,"duration":duration,"issues":issues,"video":video,"audio":audio}
+        return {"valid":not issues,"duration":duration,"audio_duration":audio_duration,
+                "duration_delta":round(abs(audio_duration-duration),3) if audio_duration>0 else None,
+                "issues":issues,"video":video,"audio":audio}
 
     def detect_black_frames(self,path):
         result=subprocess.run(["ffmpeg","-hide_banner","-i",str(path),"-vf","blackdetect=d=0.5:pix_th=0.10","-an","-f","null","-"],
