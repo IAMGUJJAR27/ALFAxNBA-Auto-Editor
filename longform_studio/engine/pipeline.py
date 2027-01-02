@@ -37,6 +37,17 @@ def read_csv(path):
         return list(csv.DictReader(handle))
 
 
+def normalise_asset_ids(values):
+    """Flatten comma-separated IDs retained by the supplied 118-shot plan."""
+    result=[]
+    for value in values or []:
+        for item in re.split(r"[,;]",str(value)):
+            item=item.strip()
+            if item and item not in result:
+                result.append(item)
+    return result
+
+
 def project_gate(project_path):
     path=Path(project_path)
     if not path.is_absolute():
@@ -107,11 +118,12 @@ def project_gate(project_path):
                 issues.append(f"{scene_id}: photo card {card_index} has no visible provenance line.")
             if not card.get("source_asset_id"):
                 issues.append(f"{scene_id}: photo card {card_index} is not linked to an asset manifest record.")
-            elif card.get("source_asset_id") not in scene.get("source_asset_ids",[]):
+            elif card.get("source_asset_id") not in normalise_asset_ids(scene.get("source_asset_ids",[])):
                 issues.append(f"{scene_id}: photo card {card_index} source asset is not listed in the scene source_asset_ids.")
         if scene.get("requires_archival_asset") and not scene.get("source_asset_ids"):
             issues.append(f"{scene_id}: an archival visual is required but no source asset is assigned.")
-        for asset_id in scene.get("source_asset_ids",[]):
+        scene_asset_ids=normalise_asset_ids(scene.get("source_asset_ids",[]))
+        for asset_id in scene_asset_ids:
             used_asset_ids.add(asset_id)
             record=by_id.get(asset_id)
             if not record:
