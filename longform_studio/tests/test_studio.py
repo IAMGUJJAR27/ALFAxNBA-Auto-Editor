@@ -14,7 +14,7 @@ ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT))
 
 from engine.renderer import LongFormRenderer
-from engine.pipeline import project_gate
+from engine.pipeline import project_gate, normalise_asset_ids
 from skills.cinematic_editor import CinematicDocumentaryEditor
 from skills.cinematic_visual_generator import CinematicVisualGenerator
 from skills.motion_graphics import AdvancedMotionGraphicsEngine
@@ -172,6 +172,12 @@ class TestLongFormRenderer(unittest.TestCase):
 
 
 class TestProductionRightsGate(unittest.TestCase):
+    def test_comma_separated_scene_asset_ids_are_split(self):
+        self.assertEqual(
+            normalise_asset_ids(["A006,G105,G109"," G101 ; A006 "]),
+            ["A006","G105","G109","G101"]
+        )
+
     def test_gate_rejects_pending_historical_asset_even_when_file_exists(self):
         with tempfile.TemporaryDirectory() as directory:
             root=Path(directory)
