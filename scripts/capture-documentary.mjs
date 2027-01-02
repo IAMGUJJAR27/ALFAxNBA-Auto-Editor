@@ -24,7 +24,7 @@ function run(command,args){
   });
 }
 
-const browser=await chromium.launch({headless:true,args:["--disable-dev-shm-usage"]});
+const browser=await chromium.launch({headless:true,args:["--disable-dev-shm-usage","--allow-file-access-from-files"]});
 try{
   const context=await browser.newContext({
     viewport:{width:1080,height:1920},
@@ -38,6 +38,12 @@ try{
   let elapsed=0;
   for(let i=0;i<cfg.durations.length;i++){
     await page.evaluate(ms=>window.showAt(ms),elapsed);
+    if(cfg.segments?.[i]?.imageUri){
+      await page.waitForFunction(()=>{
+        const img=document.getElementById("photo");
+        return Boolean(img && img.complete && img.naturalWidth>0);
+      },null,{timeout:10000});
+    }
     await page.waitForTimeout(cfg.durations[i]);
     elapsed+=cfg.durations[i];
   }
@@ -50,8 +56,11 @@ try{
 
 const srtInfo=await stat(srt);
 if(srtInfo.size===0) throw new Error("Captions file is empty.");
-const subtitleStyle="FontName=Liberation Sans,FontSize=44,PrimaryColour=&H00EAEFF1,OutlineColour=&HCC0A0A0A,BorderStyle=1,Outline=3,Shadow=1,Alignment=2,MarginV=230,MarginL=78,MarginR=78";
-const vf="scale=1080:1920:flags=lanczos,subtitles=filename='"+srt+"':force_style='"+subtitleStyle+"',format=yuv420p";
+// SRT auto-conversion defaults to ASS PlayRes 384x288, scaling captions up on vertical video.
+const assPath=path.join(out,"captions.ass");
+await run("python",["scripts/srt-to-ass.py",srt,assPath,"--width","1080","--height","1920","--font-size","36","--margin-v","125"]);
+const escapedAss=assPath.replaceAll(":","\\:");
+const vf="scale=1080:1920:flags=lanczos,ass='"+escapedAss+"',format=yuv420p";
 const args=["-y","-i",webm,"-i",narration,"-i",soundEffects];
 if(cfg.musicBed){
   args.push("-stream_loop","-1","-i",cfg.musicBed);
