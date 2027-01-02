@@ -49,8 +49,14 @@ def project_gate(project_path):
         issues.append("Narration script file is missing.")
         script_text=""
     else:
-        script_text="\n".join(line for line in script_path.read_text(encoding="utf-8").splitlines()
-                               if not line.lstrip().startswith("#"))
+        script_lines=[]
+        for line in script_path.read_text(encoding="utf-8").splitlines():
+            stripped=line.strip()
+            # Markdown headings and production metadata are not spoken narration.
+            if not stripped or stripped.startswith("#") or stripped.startswith("**Format:**"):
+                continue
+            script_lines.append(line)
+        script_text="\n".join(script_lines)
     script=DocumentaryScriptwriter().validate(
         script_text,
         int(config.get("script_word_min",1800)),
