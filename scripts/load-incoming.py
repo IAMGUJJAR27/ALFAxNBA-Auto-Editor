@@ -151,7 +151,9 @@ for scene_index, segment in enumerate(segments, 1):
         missing_assets.append({"scene": scene_index, "text": segment.get("text", "")[:160],
                                "expected_asset": image_value or "none"})
 if missing_assets:
-    report_path = OUT / "asset-gate-report.json"
+    report_dir = Path(os.environ.get("ALFAXNBA_OUTPUT_DIR", ROOT / "output")).resolve()
+    report_dir.mkdir(parents=True, exist_ok=True)
+    report_path = report_dir / "asset-gate-report.json"
     report = {"passed": False, "stage": "load-incoming fail-closed check",
               "missing_assets": missing_assets,
               "message": "Rendering blocked: every scene requires a downloaded real image. No placeholder fallback is allowed."}
