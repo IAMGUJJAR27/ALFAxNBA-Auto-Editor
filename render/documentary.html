@@ -29,6 +29,11 @@ body{font-family:Arial,Helvetica,sans-serif;color:var(--paper)}
 #graphic:empty{display:none}
 .graphic-frame{position:absolute;inset:0;animation:rise .75s cubic-bezier(.2,.7,.2,1) both}
 .eyeline{font-size:17px;letter-spacing:5px;color:var(--amber);text-transform:uppercase;margin-bottom:18px}
+.hero-note{position:absolute;left:8px;bottom:36px;width:72%;min-height:245px;padding:32px 38px;background:linear-gradient(130deg,#e9dfcbf2,#c9b99eeb);color:#1c1914;border-left:8px solid #b84a37;box-shadow:18px 20px 42px #0009;transform:rotate(-1deg)}
+.hero-note .eyeline{font-size:16px;letter-spacing:4px;color:#8a4c34;margin-bottom:16px}
+.hero-note-copy{font-family:Georgia,serif;font-size:29px;line-height:1.32;max-height:132px;overflow:hidden}
+.hero-note-source{position:absolute;left:38px;right:30px;bottom:20px;padding-top:10px;border-top:1px solid #675b4a66;font-size:13px;letter-spacing:2px;color:#5b5143;text-transform:uppercase}
+
 .paper{position:absolute;left:0;top:18px;width:84%;min-height:780px;background:linear-gradient(135deg,#e8dfce,#bfb29d);color:#191714;padding:36px 38px;box-shadow:18px 22px 0 #0008,0 28px 70px #0008;transform:rotate(-1.4deg);overflow:hidden}
 .paper:before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,transparent 0 33px,#4f4a4120 34px 35px);pointer-events:none}
 .paper-head{position:relative;font-size:17px;letter-spacing:4px;border-bottom:2px solid #27221c;padding-bottom:14px;margin-bottom:20px;font-weight:800}.paper-head:after{content:"";position:absolute;left:-3%;top:48%;width:106%;height:5px;background:#b33d32;transform:rotate(-3deg);opacity:.88}
@@ -192,6 +197,11 @@ function diagramHTML(s){
  return '<div class="diagram-wrap"><div style="font-size:17px;letter-spacing:4px;color:#d5a06a;margin:18px 0 0 24px">'+esc(s.panel_tag||"RELATIONSHIP / PROCESS MAP")+'</div><svg viewBox="0 0 900 520">'+lines+circles+'</svg></div>';
 }
 function graphicHTML(s,kind){
+ if(kind==="hero"){
+  const summary=s.panel_note||s.panel_title||s.detail||"The opening question is introduced here.";
+  const source=s.source_label||"EDITORIAL SUMMARY · SOURCE CHECK REQUIRED";
+  return '<div class="graphic-frame"><div class="hero-note"><div class="eyeline">OPENING FILE / THE QUESTION</div><div class="hero-note-copy">'+esc(summary)+'</div><div class="hero-note-source">SOURCE STATUS: '+esc(source)+'</div></div></div>';
+ }
  if(kind==="document"){
   const rawText=s.document_text||s.panel_note||s.detail||s.text||"EDITORIAL SUMMARY";
   let txt=esc(rawText);
