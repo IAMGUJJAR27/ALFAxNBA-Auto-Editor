@@ -47,6 +47,8 @@ jobs:
           node scripts/check-renderer.mjs
       - name: Discover free visuals matched to the script
         run: python scripts/find-visuals.py
+      - name: HARD GATE — verify real story-matched assets for every scene
+        run: python scripts/asset-gate.py
       - name: Load project from incoming folder
         env:
           PROJECT_TITLE: ${{ inputs.project_title }}
@@ -86,6 +88,17 @@ jobs:
         run: python scripts/quality-check.py --pass 1
       - name: Quality pass 2 — encoded video, black gaps, audio peaks and scene integrity
         run: python scripts/quality-check.py --pass 2
+      - name: Upload asset failure report when pre-render gate blocks the build
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: alfaxnba-asset-gate-diagnostics
+          path: |
+            output/asset-gate-report.json
+            output/visual-research-report.json
+            output/visual-credits.json
+          if-no-files-found: ignore
+          retention-days: 7
       - name: Upload final MP4 and working assets
         uses: actions/upload-artifact@v4
         with:
@@ -96,6 +109,7 @@ jobs:
             output/captions.srt
             output/sound-effects.wav
             output/visual-credits.json
+            output/asset-gate-report.json
             output/visual-research-report.json
             output/story-research-report.json
             output/contact-sheet.jpg
