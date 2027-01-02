@@ -45,8 +45,8 @@ jobs:
           node --check scripts/capture-documentary.mjs
           node --check scripts/check-renderer.mjs
           node scripts/check-renderer.mjs
-      - name: Discover free visuals matched to the script
-        run: python scripts/find-visuals.py
+      - name: Source-aware research — identify players, events, dates, images and footage requirements
+        run: python scripts/research-visual-assets.py
       - name: HARD GATE — verify real story-matched assets for every scene
         run: python scripts/asset-gate.py
       - name: Load project from incoming folder
