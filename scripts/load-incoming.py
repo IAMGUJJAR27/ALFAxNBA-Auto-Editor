@@ -142,6 +142,23 @@ for i, paragraph in enumerate(clean):
         row["secondary_image"] = images[idx - 1]
     segments.append(row)
 
+# Fail closed: the renderer must never receive a narration beat without a real local image.
+missing_assets = []
+for scene_index, segment in enumerate(segments, 1):
+    image_value = segment.get("image")
+    image_path = (ROOT / image_value).resolve() if image_value else None
+    if not image_path or not image_path.is_file() or image_path.stat().st_size < 4000:
+        missing_assets.append({"scene": scene_index, "text": segment.get("text", "")[:160],
+                               "expected_asset": image_value or "none"})
+if missing_assets:
+    report_path = OUT / "asset-gate-report.json"
+    report = {"passed": False, "stage": "load-incoming fail-closed check",
+              "missing_assets": missing_assets,
+              "message": "Rendering blocked: every scene requires a downloaded real image. No placeholder fallback is allowed."}
+    report_path.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
+    print(json.dumps(report, ensure_ascii=False, indent=2))
+    raise SystemExit("ASSET VALIDATION FAILED — missing scene assets; rendering stopped.")
+
 voice = str(plan.get("voice") or "am_michael")
 if not re.fullmatch(r"[A-Za-z0-9_]+", voice):
     voice = "am_michael"
