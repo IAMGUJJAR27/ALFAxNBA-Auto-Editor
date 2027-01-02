@@ -21,7 +21,7 @@
     "S05",
     "S06"
   ],
-  "scene_media_file": "scene_media.json",
+  "scene_media_file": "scene_media.json.gz",
   "voiceover": {
     "file": ""
   },

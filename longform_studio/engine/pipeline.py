@@ -1,6 +1,7 @@
 from __future__ import annotations
 import argparse
 import csv
+import gzip
 import json
 import re
 from pathlib import Path
@@ -14,6 +15,14 @@ ROOT=Path(__file__).resolve().parents[1]
 HISTORICAL={"game_footage","event_photo","archival_document","player_historical_photo"}
 FACT_ONLY={"factual_source","discovery_source","reference_only"}
 CLEARED=NBAVisualResearcher.CLEARED
+
+
+def load_json_file(path):
+    path=Path(path)
+    if path.suffix==".gz":
+        with gzip.open(path,"rt",encoding="utf-8") as handle:
+            return json.load(handle)
+    return json.loads(path.read_text(encoding="utf-8"))
 
 
 def resolve(base,value):
@@ -76,7 +85,7 @@ def project_gate(project_path):
         issues.append("Scene media manifest is missing.")
         scenes=[]
     else:
-        scenes=json.loads(scene_path.read_text(encoding="utf-8")).get("scenes",[])
+        scenes=load_json_file(scene_path).get("scenes",[])
     if not scenes:
         issues.append("Scene media manifest contains no scenes.")
 
@@ -164,7 +173,7 @@ def project_gate(project_path):
 def render_production(gate,output_override=None):
     config=gate["project"]
     base=Path(gate["project_dir"])
-    scene_doc=json.loads(resolve(base,config["scene_media_file"]).read_text(encoding="utf-8"))
+    scene_doc=load_json_file(resolve(base,config["scene_media_file"]))
     scenes=[]
     for raw in scene_doc["scenes"]:
         scene=dict(raw)
