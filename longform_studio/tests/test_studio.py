@@ -101,7 +101,10 @@ class TestLongFormRenderer(unittest.TestCase):
             draw=ImageDraw.Draw(card)
             draw.rectangle((8,8,612,612),fill=(221,207,180,245),outline=(128,76,42,255),width=8)
             draw.text((55,65),"SOURCE CARD\nTEST ONLY",fill=(29,25,20,255))
-            card_path=assets/"source_card.png";card.save(card_path)
+            card_path=AdvancedMotionGraphicsEngine().create_photo_card(
+                backgrounds[0],assets/"source_card_framed.png",
+                "Synthetic test image","SOURCE: SYNTHETIC TEST PLATE · NOT ARCHIVAL",
+                width=620,height=430)
             cutout=Image.new("RGBA",(500,900),(0,0,0,0))
             draw=ImageDraw.Draw(cutout)
             draw.ellipse((150,35,350,235),fill=(205,170,130,255))
@@ -116,7 +119,9 @@ class TestLongFormRenderer(unittest.TestCase):
                 encoding="utf-8")
             scenes=[
                 {"path":str(backgrounds[0]),"duration":2.75,"movement":"slow_push","transition":"cut",
-                 "secondary_path":str(card_path),"foreground_path":str(cutout_path)},
+                 "photo_cards":[{"path":str(card_path),"width":540,"x":0.58,"y":0.12,
+                                 "rotation":-2.5,"drift":"fly_in_right"}],
+                 "foreground_path":str(cutout_path)},
                 {"path":str(backgrounds[1]),"duration":2.75,"movement":"pan_left","transition":"dissolve"}
             ]
             output=root/"render.mp4"
