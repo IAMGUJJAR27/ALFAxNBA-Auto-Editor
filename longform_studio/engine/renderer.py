@@ -99,7 +99,7 @@ class LongFormRenderer:
                 if not path.is_file():
                     raise FileNotFoundError(f"{key} missing: {path}")
                 inputs += ["-loop","1","-framerate",str(self.fps),"-t",str(duration),"-i",str(path)]
-                layers.append((key,len(layers)+1,{}))
+                layers.append((key,len(layers)+1,scene if key=="foreground_path" else {}))
         movement=scene.get("movement","slow_push")
         if media_type=="image":
             zoom="1.0" if movement=="static" else "min(zoom+0.00018,1.025)" if movement in {"slow_push","parallax"} else "max(zoom-0.00018,1.0)"
@@ -148,10 +148,33 @@ class LongFormRenderer:
                 filters.append(f"{current}[card{layer_no}]overlay=x='{x_expr}':y='{y_expr}':"
                                f"eval=frame:shortest=1[comp{layer_no}]")
             elif key=="foreground_path":
-                filters.append(f"[{index}:v]scale=-1:{int(self.height*.92)},format=rgba,"
+                target_ratio=max(.28,min(float(options.get("foreground_height",.92)),.96))
+                target_height=int(self.height*target_ratio)
+                x_option=options.get("foreground_x","right")
+                y_option=options.get("foreground_y","bottom")
+                if x_option=="right":
+                    x_expr="W-w-24"
+                elif x_option=="left":
+                    x_expr="24"
+                elif isinstance(x_option,(int,float)):
+                    x_expr=f"W*{max(0.0,min(float(x_option),1.0)):.4f}"
+                else:
+                    raise ValueError("foreground_x must be right, left, or a 0..1 fraction")
+                if y_option=="bottom":
+                    y_expr="H-h"
+                elif y_option=="top":
+                    y_expr="24"
+                elif isinstance(y_option,(int,float)):
+                    y_expr=f"H*{max(0.0,min(float(y_option),1.0)):.4f}"
+                else:
+                    raise ValueError("foreground_y must be top, bottom, or a 0..1 fraction")
+                if options.get("foreground_drift","float")=="float":
+                    x_expr=f"({x_expr})+5*sin(t/2)"
+                    y_expr=f"({y_expr})+6*sin(t/3)"
+                filters.append(f"[{index}:v]scale=-1:{target_height},format=rgba,"
                                "fade=t=in:st=0:d=0.35:alpha=1[foreground]")
-                filters.append(f"{current}[foreground]overlay=x='W-w-24+8*sin(t/2)':"
-                               "y='H-h+10*sin(t/3)':eval=frame:shortest=1[comp%d]"%layer_no)
+                filters.append(f"{current}[foreground]overlay=x='{x_expr}':"
+                               f"y='{y_expr}':eval=frame:shortest=1[comp{layer_no}]")
             else:
                 filters.append(f"[{index}:v]scale={self.width}:{self.height}:force_original_aspect_ratio=decrease,"
                                f"pad={self.width}:{self.height}:(ow-iw)/2:(oh-ih)/2:color=black@0,format=rgba[graphic]")
