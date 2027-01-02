@@ -1,6 +1,6 @@
 # ALFANBA Long-Form Studio (16:9)
 
-This is a separate 16:9 documentary path. It does not replace or change the existing vertical Shorts workflow.
+This is a separate 16:9 documentary path. It does not replace or change the existing vertical Shorts workflow. The original 118-shot scene plan, source register and rights manifest are now included under `production/`.
 
 ## Output target
 
