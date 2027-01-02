@@ -3,7 +3,7 @@
 from pathlib import Path
 from urllib.parse import urlencode
 from urllib.request import Request, urlopen
-import datetime, html, json, os, re, time
+import csv, datetime, html, json, os, re, time
 
 ROOT=Path(__file__).resolve().parents[1]
 INCOMING=Path(os.environ.get("ALFAXNBA_INCOMING_DIR",ROOT/"incoming")).resolve()
@@ -183,4 +183,8 @@ for i,(narration,sp) in enumerate(zip(scenes,scene_plans),1):
  "generated_at_utc":datetime.datetime.now(datetime.timezone.utc).isoformat(),
  "scope":"Candidate discovery and provenance capture only; not legal clearance or historical identity verification.",
  "scenes":reports},ensure_ascii=False,indent=2),encoding="utf-8")
-print(f"Source-aware research complete: {len(manifest)} photo candidates across {len(scenes)} scenes.")
+with (OUT/"visual-asset-manifest.csv").open("w",newline="",encoding="utf-8") as stream:
+    fields=["scene","role","status","file","title","confidence","matched_entity_terms","matched_years","source_page","direct_file_url","author","credit","license","license_url","license_terms","description","verified_identity"]
+    writer=csv.DictWriter(stream,fieldnames=fields); writer.writeheader()
+    for item in manifest: writer.writerow({k:item.get(k,"") for k in fields})
+print("Wrote human-review CSV manifest.")
