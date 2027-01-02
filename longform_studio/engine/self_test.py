@@ -80,7 +80,7 @@ def build_self_test(output_dir):
     render=LongFormRenderer((1920,1080),30,.55,"ultrafast").render(
         scenes,voice,video,subtitles=srt,temp_dir=output/"render_temp")
     inspector=DocumentaryQualityInspector()
-    qc=inspector.inspect_video(video,expected=(1920,1080),min_duration=9.0,max_duration=9.2)
+    qc=inspector.inspect_video(video,expected=(1920,1080),min_duration=9.45,max_duration=9.6)
     black=inspector.detect_black_frames(video)
     if not qc["valid"] or black:
         raise RuntimeError(f"Long-form self-test failed: {qc['issues']}; black frames={black}")
