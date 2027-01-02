@@ -41,8 +41,8 @@ class LongFormRenderer:
             if index is None:
                 continue
             start,end=[part.strip() for part in lines[index].split("-->",1)]
-            text="\\N".join(line.strip() for line in lines[index+1:] if line.strip())
-            text=text.replace("\\","\\\\").replace("{","\\{").replace("}","\\}")
+            text="\n".join(line.strip() for line in lines[index+1:] if line.strip())
+            text=text.replace("\\","\\\\").replace("{","\\{").replace("}","\\}").replace("\n",r"\N")
             if text:
                 events.append(f"Dialogue: 0,{self._ass_time(start)},{self._ass_time(end)},Default,,0,0,0,,{text}")
         if not events:
