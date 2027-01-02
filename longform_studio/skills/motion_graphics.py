@@ -142,9 +142,8 @@ class AdvancedMotionGraphicsEngine:
                 card.thumbnail((500,360),Image.Resampling.LANCZOS)
             x,y=positions[index]
             image.alpha_composite(card,(x,y))
-        draw=ImageDraw.Draw(image)
-        draw.text((100,1010),"SOURCE RECORDS SHOWN ON EACH CARD · CONNECTORS ARE EDITORIAL GUIDES",
-                  font=ImageFont.load_default(size=20),fill=(190,179,158,255))
+        # Each card already carries its own provenance footer. Leave the lower
+        # safe area clear so timed narration captions never collide with it.
         output=Path(path);output.parent.mkdir(parents=True,exist_ok=True);image.save(output)
         return str(output)
 
