@@ -38,6 +38,33 @@ class TestLongFormSkills(unittest.TestCase):
             with Image.open(output) as image:
                 self.assertEqual(image.size,(640,360))
 
+    def test_crt_wall_requires_twelve_distinct_supplied_media_files(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root=Path(directory)
+            paths=[]
+            for index in range(12):
+                path=root/f"source_{index:02d}.png"
+                Image.new("RGB",(160,90),(index*15,20,35)).save(path)
+                paths.append(path)
+            output=CinematicVisualGenerator().make_crt_wall(
+                paths,root/"crt-wall.png",width=640,height=360,columns=4,rows=3)
+            with Image.open(output) as image:
+                self.assertEqual(image.size,(640,360))
+            with self.assertRaises(ValueError):
+                CinematicVisualGenerator().make_crt_wall(
+                    paths[:3],root/"incomplete.png",width=640,height=360,columns=4,rows=3)
+
+    def test_photo_card_requires_visible_provenance(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root=Path(directory);photo=root/"photo.png"
+            Image.new("RGB",(500,300),(50,60,70)).save(photo)
+            designer=AdvancedMotionGraphicsEngine()
+            with self.assertRaises(ValueError):
+                designer.create_photo_card(photo,root/"card.png","Test photo","")
+            result=designer.create_photo_card(
+                photo,root/"card.png","Synthetic photo","SOURCE: TEST PLATE · NOT ARCHIVAL")
+            self.assertTrue(Path(result).is_file())
+
     def test_motion_graphics_requires_matching_data(self):
         with tempfile.TemporaryDirectory() as directory:
             output=AdvancedMotionGraphicsEngine().scorecard(
@@ -120,7 +147,9 @@ class TestLongFormRenderer(unittest.TestCase):
             scenes=[
                 {"path":str(backgrounds[0]),"duration":2.75,"movement":"slow_push","transition":"cut",
                  "photo_cards":[{"path":str(card_path),"width":540,"x":0.58,"y":0.12,
-                                 "rotation":-2.5,"drift":"fly_in_right"}],
+                                 "rotation":-2.5,"drift":"fly_in_right",
+                                 "source_line":"SOURCE: SYNTHETIC TEST PLATE · NOT ARCHIVAL",
+                                 "source_asset_id":"SYNTHETIC_TEST_ASSET"}],
                  "foreground_path":str(cutout_path)},
                 {"path":str(backgrounds[1]),"duration":2.75,"movement":"pan_left","transition":"dissolve"}
             ]
